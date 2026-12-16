@@ -227,7 +227,8 @@
             <i class="fa-solid fa-download"></i> <span>Baixar PDF (1 página)</span>
           </button>
 
-          <button onclick="sharePublicLink()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Copiar link público do calendário para todos os integrantes">
+          <button onclick="exportBackup()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Baixar cópia de segurança dos dados"><i class="fa-solid fa-database"></i> <span>Backup</span></button>
+          <button onclick="sharePublicLink()"  class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Copiar link público do calendário para todos os integrantes">
             <i class="fa-solid fa-link"></i> <span>Link para todos</span>
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Imprimir em A4 Folha Única">
@@ -982,9 +983,19 @@
       updateUnreadBadge();
       loadSavedCoverImage();
       applyRolePermissions();
-      switchTab('portal');
+      const savedSession=localStorage.getItem('escalapro_session');
+      const sessionPerson=savedSession?people.find(x=>x.id===savedSession):null;
+      if(sessionPerson&&!PUBLIC_MODE&&!INDIVIDUAL_MODE){
+        loggedPerson={...sessionPerson,role:sessionPerson.role||'MEMBER'};
+        document.getElementById('portal-login-card').classList.add('hidden');
+        document.getElementById('portal-logged-content').classList.remove('hidden');
+        document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
+        document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
+        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();applyRolePermissions();
+        switchTab(loggedPerson.role==='MEMBER'?'portal':'schedule');
+      }else switchTab('portal');
 
-      if ('serviceWorker' in navigator) {
+      if (false && 'serviceWorker' in navigator) {
         const swCode = `
           self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
           self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -1666,6 +1677,11 @@
         people.push(newPerson);
       }
 
+      if(spouseId){
+        const savedId=id||people[people.length-1].id;
+        const spouse=people.find(x=>x.id===spouseId);
+        if(spouse)spouse.spouseId=savedId;
+      }
       savePeopleToStorage();
       renderPeopleCards();
       populatePortalDropdown();
@@ -1973,6 +1989,7 @@
         document.getElementById('portal-logged-content').classList.remove('hidden');
         document.getElementById('portal-welcome-title').textContent = `Olá, ${p.name}!`;
         document.getElementById('portal-avatar').textContent = p.name.substring(0, 2);
+        localStorage.setItem('escalapro_session',p.id);
         renderPortalUserShifts();
         renderIndividualCalendar();
         renderPortalSentMessages();
@@ -1985,6 +2002,7 @@
 
     function handlePortalLogout() {
       loggedPerson = null;
+      localStorage.removeItem('escalapro_session');
       document.getElementById('portal-login-card').classList.remove('hidden');
       document.getElementById('portal-logged-content').classList.add('hidden');
       document.getElementById('portal-password-input').value = '';
@@ -2334,6 +2352,14 @@
       const payload={y:currentYear,m:currentMonth,s:scheduleData,p:people.map(x=>({id:x.id,name:x.name}))};
       const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       return location.origin+location.pathname+'?publico=1#'+encoded;
+    }
+    function exportBackup(){
+      const data={people,schedule:{}};
+      Object.keys(localStorage).filter(k=>k.startsWith('escalapro_schedule_')).forEach(k=>data.schedule[k]=JSON.parse(localStorage.getItem(k)||'{}'));
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='backup-carrinho-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+      URL.revokeObjectURL(a.href);
     }
     async function sharePublicLink(){
       const link=publicLink();
