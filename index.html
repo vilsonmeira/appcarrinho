@@ -513,15 +513,25 @@
         <div class="text-center space-y-1">
           <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-clock"></i></div>
           <h2 class="text-lg font-bold text-slate-800">Teste de 7 dias encerrado</h2>
-          <p class="text-xs text-slate-500">Continue usando a demonstração do Carrinho de Publicação por apenas</p>
-          <p class="text-2xl font-extrabold text-slate-800">R$ 5,00 <span class="text-sm font-semibold text-slate-500">/ 30 dias</span></p>
+          <p class="text-xs text-slate-500">Continue usando a demonstração do Carrinho de Publicação a partir de R$ 5,00/30 dias, com até 20% de desconto nos planos maiores:</p>
         </div>
-        <a href="https://wa.me/5511910592208?text=Ol%C3%A1!%20Quero%20o%20c%C3%B3digo%20de%20ativa%C3%A7%C3%A3o%20do%20Carrinho%20de%20Publica%C3%A7%C3%A3o%20(30%20dias%2C%20R%24%205%2C00).%20Ap%C3%B3s%20o%20Pix%2C%20pode%20me%20enviar%20o%20c%C3%B3digo%2C%20por%20favor%3F" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow-sm"><i class="fa-brands fa-whatsapp text-lg"></i> Pedir código no WhatsApp após o Pix</a>
+        <label class="block text-xs font-bold text-slate-700 uppercase" for="license-plan-select">Escolha o plano (quanto maior, maior o desconto)</label>
+        <select id="license-plan-select" onchange="atualizarPlanoCarrinho(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"><option value="30">30 dias — R$ 5,00 (sem desconto)</option><option value="60">60 dias — R$ 9,50 (5% de desconto, economize R$ 0,50)</option><option value="120">120 dias — R$ 18,00 (10% de desconto, economize R$ 2,00)</option><option value="240">240 dias — R$ 34,00 (15% de desconto, economize R$ 6,00)</option><option value="365">12 meses (365 dias) — R$ 48,00 (20% de desconto, economize R$ 12,00)</option></select>
+        <p class="text-2xl font-extrabold text-slate-800" id="license-plan-price">R$ 5,00 <span class="text-sm font-semibold text-slate-500">/ 30 dias, sem desconto</span></p>
+        <script>
+        var PLANOS_CARRINHO=[{dias:30,rotulo:'30 dias',preco:'R$ 5,00',desconto:0,economia:null},{dias:60,rotulo:'60 dias',preco:'R$ 9,50',desconto:5,economia:'R$ 0,50'},{dias:120,rotulo:'120 dias',preco:'R$ 18,00',desconto:10,economia:'R$ 2,00'},{dias:240,rotulo:'240 dias',preco:'R$ 34,00',desconto:15,economia:'R$ 6,00'},{dias:365,rotulo:'12 meses (365 dias)',preco:'R$ 48,00',desconto:20,economia:'R$ 12,00'}];
+        function atualizarPlanoCarrinho(dias){var p=PLANOS_CARRINHO.find(function(x){return x.dias===Number(dias)})||PLANOS_CARRINHO[0];
+        document.getElementById('license-plan-price').innerHTML=p.preco+' <span class="text-sm font-semibold text-slate-500">/ '+p.rotulo+(p.desconto?' · '+p.desconto+'% de desconto · economize '+p.economia:', sem desconto')+'</span>';
+        var msg='Olá! Quero assinar o Carrinho de Publicação no plano de '+p.rotulo+' por '+p.preco+(p.desconto?' ('+p.desconto+'% de desconto)':'')+'. Pode me passar a chave Pix? Após o pagamento, preciso do código de ativação desse plano.';
+        var wa=document.getElementById('license-plan-wa');wa.href='https://wa.me/5511910592208?text='+encodeURIComponent(msg);wa.textContent='Pedir código no WhatsApp após o Pix ('+p.preco+')';}
+        document.addEventListener('DOMContentLoaded',function(){atualizarPlanoCarrinho(30)});
+        </script>
+        <a id="license-plan-wa" href="#" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">Pedir código no WhatsApp após o Pix</a>
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-700 uppercase" for="license-code-input">Código de ativação</label>
           <input id="license-code-input" type="text" autocomplete="off" placeholder="Digite o código recebido" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500">
           <div id="license-msg" class="hidden rounded-xl text-xs font-semibold px-3 py-2"></div>
-          <button type="button" onclick="ativarLicenca('paywall', this)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">Ativar por 30 dias</button>
+          <button type="button" onclick="ativarLicenca('paywall', this)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">Ativar código do plano</button>
         </div>
         <p class="text-[11px] text-slate-400 text-center">Integrantes e administrador: o login normal continua funcionando, sem bloqueio.</p>
         <div class="text-center">
