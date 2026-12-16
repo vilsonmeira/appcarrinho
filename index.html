@@ -801,7 +801,7 @@
       { id: '10', name: 'RODRIGO', phone: '+55(11)95449-5467', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
       { id: '11', name: 'RONE', phone: '+55(11)95095-0945', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
       { id: '12', name: 'VALMIR', phone: '+55(11)96365-5889', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '13', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '841234', role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
+      { id: '13', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '11910592208', role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
       { id: '14', name: 'MARCOS', phone: '+55(11)97777-1111', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
       { id: '15', name: 'PAULO', phone: '+55(11)98888-2222', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
       { id: '16', name: 'ADRIANA LIM.', phone: '+55(11)96357-7712', maxMonthly: 2, family: 'LIMA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
@@ -879,20 +879,21 @@
     }));
     // Grava a lista restaurada para que ela permaneça disponível nas próximas aberturas.
     localStorage.setItem('escalapro_people', JSON.stringify(people));
-    // Migração versionada: transfere a administração para VILSON e define a senha inicial 841234.
+    // Migração versionada: transfere a administração para VILSON e redefine a senha do administrador.
     // A versão nova força a atualização mesmo em navegadores que já aplicaram a migração anterior.
-    if (localStorage.getItem('escalapro_admin_reset_vilson_v2') !== '1') {
+    if (localStorage.getItem('escalapro_admin_reset_vilson_v3') !== '1') {
       const vilsonAdmin = people.find(person => String(person.name || '').trim().toUpperCase() === 'VILSON');
       if (vilsonAdmin) {
         vilsonAdmin.role = 'ADMIN';
-        vilsonAdmin.password = '841234';
+        vilsonAdmin.password = '11910592208';
         vilsonAdmin.secretQuestion = vilsonAdmin.secretQuestion || '';
         vilsonAdmin.secretAnswer = vilsonAdmin.secretAnswer || '';
       }
       people.forEach(person => {
         if (String(person.name || '').trim().toUpperCase() === 'LUCAS') person.role = 'MEMBER';
       });
-      localStorage.setItem('escalapro_admin_reset_vilson_v2', '1');
+      localStorage.setItem('escalapro_admin_reset_vilson_v3', '1');
+      localStorage.setItem('escalapro_people', JSON.stringify(people));
     }
 
     let currentYear = new Date().getFullYear();
