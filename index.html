@@ -428,6 +428,13 @@
             Entrar no Portal
           </button>
         </form>
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <button type="button" onclick="entrarComoTeste()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs rounded-xl transition shadow-sm">
+            Entrar como teste (7 dias grátis)
+          </button>
+          <p id="demo-trial-status" class="text-[11px] text-slate-500 text-center">Conheça o sistema com dados de exemplo, sem alterar os dados reais.</p>
+          <p class="text-[11px] text-slate-400 text-center">Também funciona selecionando TESTE (demonstração) e usando a senha teste. Integrantes e administrador entram normalmente acima, sem bloqueio.</p>
+        </div>
         <div class="border-t border-slate-100 pt-3 text-center">
           <button type="button" onclick="showPasswordRecovery()" class="text-xs font-semibold text-brand-700 hover:underline">Esqueci minha senha</button>
         </div>
@@ -444,6 +451,80 @@
             <button type="button" onclick="resetPasswordWithSecret()" class="w-full rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white">Redefinir senha</button>
           </div>
           <button type="button" onclick="hidePasswordRecovery()" class="text-xs text-slate-600 underline">Cancelar</button>
+        </div>
+      </div>
+
+
+      <!-- MODO DEMONSTRAÇÃO (dados de exemplo, isolados dos dados reais) -->
+      <div id="demo-panel" class="hidden space-y-4">
+        <div class="bg-amber-400 text-amber-950 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold tracking-wide text-sm">MODO DEMONSTRAÇÃO</div>
+            <div class="text-xs font-medium">Calendário e escala de exemplo, com nomes fictícios. Nada aqui altera os dados reais salvos.</div>
+          </div>
+          <span id="demo-days-remaining" class="bg-amber-950 text-amber-100 text-xs font-bold px-3 py-1.5 rounded-full">Teste grátis</span>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+              <button type="button" onclick="mudarMesDemo(-1)" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-600 transition"><i class="fa-solid fa-chevron-left"></i></button>
+              <span id="demo-month-display" class="font-bold px-4 text-slate-800 text-base min-w-[140px] text-center capitalize">Mês</span>
+              <button type="button" onclick="mudarMesDemo(1)" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-600 transition"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="gerarEscalaExemplo(Math.floor(Math.random()*12))" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm"><i class="fa-solid fa-rotate"></i> Gerar escala de exemplo</button>
+              <button type="button" onclick="document.getElementById('demo-activation-panel').classList.toggle('hidden')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm">Já tenho código</button>
+              <button type="button" onclick="sairDemonstracao()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm">Sair da demonstração</button>
+            </div>
+          </div>
+
+          <div id="demo-activation-panel" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-2">
+            <p class="text-xs text-slate-700">Ative por <strong>R$ 5,00 / 30 dias</strong>: peça o código no WhatsApp após o Pix e digite abaixo.</p>
+            <a href="https://wa.me/5511910592208?text=Ol%C3%A1!%20Quero%20o%20c%C3%B3digo%20de%20ativa%C3%A7%C3%A3o%20do%20Carrinho%20de%20Publica%C3%A7%C3%A3o%20(30%20dias%2C%20R%24%205%2C00).%20Ap%C3%B3s%20o%20Pix%2C%20pode%20me%20enviar%20o%20c%C3%B3digo%2C%20por%20favor%3F" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition"><i class="fa-brands fa-whatsapp text-base"></i> Pedir código no WhatsApp</a>
+            <div class="flex flex-wrap gap-2">
+              <input id="demo-license-code-input" type="text" autocomplete="off" placeholder="Digite o código de ativação" class="flex-1 min-w-[180px] px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500">
+              <button type="button" onclick="ativarLicenca('demo', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">Ativar</button>
+            </div>
+            <div id="demo-license-msg" class="hidden rounded-xl text-xs font-semibold px-3 py-2"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-[10px] font-semibold text-slate-600">
+            <span class="rounded-full bg-sky-100 text-sky-800 px-2 py-1">07h-09h PRAÇA</span>
+            <span class="rounded-full bg-amber-100 text-amber-800 px-2 py-1">09h-11h DROGASIL / JAPONÊS</span>
+            <span class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-1">16h-18h REAL MIX / PRÉDIOS</span>
+            <span class="rounded-full bg-rose-100 text-rose-800 px-2 py-1">Ter, Sáb, Dom e feriados sem tarde</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <div id="demo-calendar" class="grid gap-2" style="grid-template-columns:repeat(7,minmax(130px,1fr))"></div>
+          </div>
+          <p id="demo-summary" class="text-xs text-slate-500 font-medium"></p>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-2">Integrantes de exemplo</h3>
+            <div id="demo-people" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TESTE ENCERRADO / ATIVAÇÃO -->
+      <div id="license-paywall" class="hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-clock"></i></div>
+          <h2 class="text-lg font-bold text-slate-800">Teste de 7 dias encerrado</h2>
+          <p class="text-xs text-slate-500">Continue usando a demonstração do Carrinho de Publicação por apenas</p>
+          <p class="text-2xl font-extrabold text-slate-800">R$ 5,00 <span class="text-sm font-semibold text-slate-500">/ 30 dias</span></p>
+        </div>
+        <a href="https://wa.me/5511910592208?text=Ol%C3%A1!%20Quero%20o%20c%C3%B3digo%20de%20ativa%C3%A7%C3%A3o%20do%20Carrinho%20de%20Publica%C3%A7%C3%A3o%20(30%20dias%2C%20R%24%205%2C00).%20Ap%C3%B3s%20o%20Pix%2C%20pode%20me%20enviar%20o%20c%C3%B3digo%2C%20por%20favor%3F" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow-sm"><i class="fa-brands fa-whatsapp text-lg"></i> Pedir código no WhatsApp após o Pix</a>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700 uppercase" for="license-code-input">Código de ativação</label>
+          <input id="license-code-input" type="text" autocomplete="off" placeholder="Digite o código recebido" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500">
+          <div id="license-msg" class="hidden rounded-xl text-xs font-semibold px-3 py-2"></div>
+          <button type="button" onclick="ativarLicenca('paywall', this)" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl transition shadow-sm">Ativar por 30 dias</button>
+        </div>
+        <p class="text-[11px] text-slate-400 text-center">Integrantes e administrador: o login normal continua funcionando, sem bloqueio.</p>
+        <div class="text-center">
+          <button type="button" onclick="sairDemonstracao()" class="text-xs font-semibold text-brand-700 hover:underline">Voltar para o login</button>
         </div>
       </div>
 
@@ -995,6 +1076,7 @@
         renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();applyRolePermissions();
         switchTab(loggedPerson.role==='MEMBER'?'portal':'schedule');
       }else switchTab('portal');
+      atualizarStatusTesteLogin();
 
       if (false && 'serviceWorker' in navigator) {
         const swCode = `
@@ -1924,6 +2006,7 @@
       [...people].sort((a,b) => a.name.localeCompare(b.name)).forEach(p => {
         select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
       });
+      select.innerHTML += '<option value="__teste__">TESTE (demonstração)</option>';
     }
 
     function showPasswordRecovery() {
@@ -1979,6 +2062,14 @@
       e.preventDefault();
       const pId = document.getElementById('portal-user-select').value;
       const pass = document.getElementById('portal-password-input').value.trim();
+      if (pId === '__teste__') {
+        if (pass.toLowerCase() === 'teste') { entrarComoTeste(); }
+        else {
+          const errTeste = document.getElementById('login-error');
+          if (errTeste) { errTeste.textContent = 'Para a demonstração, use a senha teste.'; errTeste.classList.remove('hidden'); }
+        }
+        return;
+      }
 
       const p = people.find(item => item.id === pId);
       const passDigits = pass.replace(/\D/g, '');
@@ -2384,6 +2475,196 @@
       const w=canvas.width*ratio,h=canvas.height*ratio;
       pdf.addImage(img,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);
       pdf.save(`Programacao_Carrinho_${monthTitle.replace(/\s+/g,'_')}.pdf`);
+    }
+
+    /* ===== MODELO COMERCIAL: demonstração, teste de 7 dias e licença =====
+       A demonstração usa somente chaves escalapro_demo_* e nomes fictícios.
+       Nunca grava em escalapro_people / escalapro_schedule_* nem na sessão,
+       e o login real de integrantes/administrador não é bloqueado. */
+    const DEMO_TRIAL_KEY = 'escalapro_demo_trial_start';
+    const DEMO_LICENSE_KEY = 'escalapro_demo_license_until';
+    const LICENCA_RPC_URL = 'https://zeejleodbzmtvtowwhaq.supabase.co/rest/v1/rpc/licenca_ativar';
+    const LICENCA_PUBLISHABLE_KEY = 'sb_publishable_vMyY7rBOPp2blqEnrkRZJQ_NDuQ1btd';
+    const DEMO_PEOPLE = ['Ana (exemplo)', 'Bruno (exemplo)', 'Carla (exemplo)', 'Diego (exemplo)', 'Elisa (exemplo)', 'Fábio (exemplo)', 'Gisele (exemplo)', 'Hugo (exemplo)', 'Irene (exemplo)', 'João (exemplo)', 'Kátia (exemplo)', 'Lucas (exemplo)'];
+    let demoYear = new Date().getFullYear();
+    let demoMonth = new Date().getMonth();
+    let demoSchedule = {};
+
+    function demoAccessInfo() {
+      const now = Date.now();
+      const licenseUntil = Date.parse(localStorage.getItem(DEMO_LICENSE_KEY) || '');
+      if (licenseUntil && licenseUntil > now) {
+        return { ok: true, tipo: 'licenca', expira: licenseUntil, dias: Math.ceil((licenseUntil - now) / 86400000) };
+      }
+      const trialStart = Date.parse(localStorage.getItem(DEMO_TRIAL_KEY) || '');
+      if (!trialStart) return { ok: true, tipo: 'novo', dias: 7 };
+      const trialEnd = trialStart + 7 * 86400000;
+      if (now < trialEnd) return { ok: true, tipo: 'teste', expira: trialEnd, dias: Math.min(7, Math.ceil((trialEnd - now) / 86400000)) };
+      return { ok: false, tipo: 'vencido', expira: trialEnd, dias: 0 };
+    }
+
+    function atualizarStatusTesteLogin() {
+      const el = document.getElementById('demo-trial-status');
+      if (!el) return;
+      const info = demoAccessInfo();
+      if (info.tipo === 'licenca') el.textContent = `Licença ativa neste aparelho: ${info.dias} dia(s) restante(s), até ${new Date(info.expira).toLocaleDateString('pt-BR')}.`;
+      else if (info.tipo === 'teste') el.textContent = `Teste grátis neste aparelho: ${info.dias} de 7 dia(s) restante(s). Dados de exemplo, sem alterar os dados reais.`;
+      else if (info.tipo === 'vencido') el.textContent = 'Teste de 7 dias encerrado neste aparelho. Toque para ativar por R$ 5,00 / 30 dias.';
+      else el.textContent = '7 dias grátis a partir do primeiro acesso à demonstração neste aparelho, com dados de exemplo.';
+    }
+
+    function entrarComoTeste() {
+      let info = demoAccessInfo();
+      if (info.tipo === 'novo') {
+        localStorage.setItem(DEMO_TRIAL_KEY, new Date().toISOString());
+        info = demoAccessInfo();
+      }
+      if (!info.ok) { mostrarPaywallLicenca(); return; }
+      mostrarDemonstracao(info);
+    }
+
+    function mostrarDemonstracao(info) {
+      document.getElementById('portal-login-card')?.classList.add('hidden');
+      document.getElementById('license-paywall')?.classList.add('hidden');
+      document.getElementById('portal-logged-content')?.classList.add('hidden');
+      document.getElementById('demo-panel')?.classList.remove('hidden');
+      const badge = document.getElementById('demo-days-remaining');
+      if (badge) badge.textContent = info.tipo === 'licenca'
+        ? `Licença ativa: ${info.dias} dia(s) restante(s) (até ${new Date(info.expira).toLocaleDateString('pt-BR')})`
+        : `Teste grátis: ${info.dias} de 7 dia(s) restante(s)`;
+      const peopleBox = document.getElementById('demo-people');
+      if (peopleBox) peopleBox.innerHTML = DEMO_PEOPLE.map(name => `<span class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full">${name}</span>`).join('');
+      carregarEscalaExemplo();
+      atualizarStatusTesteLogin();
+    }
+
+    function mostrarPaywallLicenca() {
+      document.getElementById('portal-login-card')?.classList.add('hidden');
+      document.getElementById('demo-panel')?.classList.add('hidden');
+      document.getElementById('portal-logged-content')?.classList.add('hidden');
+      document.getElementById('license-paywall')?.classList.remove('hidden');
+      atualizarStatusTesteLogin();
+    }
+
+    function sairDemonstracao() {
+      document.getElementById('demo-panel')?.classList.add('hidden');
+      document.getElementById('license-paywall')?.classList.add('hidden');
+      if (loggedPerson) {
+        document.getElementById('portal-logged-content')?.classList.remove('hidden');
+      } else {
+        document.getElementById('portal-login-card')?.classList.remove('hidden');
+        applyRolePermissions();
+        switchTab('portal');
+      }
+      atualizarStatusTesteLogin();
+    }
+
+    function demoScheduleKey() { return `escalapro_demo_schedule_${demoYear}_${demoMonth}`; }
+
+    function carregarEscalaExemplo() {
+      const stored = readStoredJSON(demoScheduleKey(), null);
+      if (stored && typeof stored === 'object' && Object.keys(stored).length) {
+        demoSchedule = stored;
+        renderDemoCalendar();
+      } else {
+        gerarEscalaExemplo(0);
+      }
+    }
+
+    function gerarEscalaExemplo(seedOffset) {
+      demoSchedule = {};
+      const daysInMonth = new Date(demoYear, demoMonth + 1, 0).getDate();
+      let idx = Math.abs(Number(seedOffset) || 0);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(demoYear, demoMonth, d);
+        const dateStr = `${demoYear}-${String(demoMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        demoSchedule[dateStr] = {};
+        SHIFTS.forEach(shift => {
+          if (shift.id === 'T1' && isAfternoonBlocked(date)) return;
+          demoSchedule[dateStr][shift.id] = [DEMO_PEOPLE[idx % DEMO_PEOPLE.length], DEMO_PEOPLE[(idx + 5) % DEMO_PEOPLE.length]];
+          idx += 2;
+        });
+      }
+      localStorage.setItem(demoScheduleKey(), JSON.stringify(demoSchedule));
+      renderDemoCalendar();
+    }
+
+    function mudarMesDemo(delta) {
+      demoMonth += delta;
+      if (demoMonth < 0) { demoMonth = 11; demoYear--; }
+      else if (demoMonth > 11) { demoMonth = 0; demoYear++; }
+      carregarEscalaExemplo();
+    }
+
+    function renderDemoCalendar() {
+      const container = document.getElementById('demo-calendar');
+      if (!container) return;
+      const monthName = new Date(demoYear, demoMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      const display = document.getElementById('demo-month-display');
+      if (display) display.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      const shiftLabel = { M1: '07h-09h PRAÇA', M2: '09h-11h DROGASIL', T1: '16h-18h REAL MIX' };
+      const shiftColor = { M1: 'bg-sky-50 border-sky-200', M2: 'bg-amber-50 border-amber-200', T1: 'bg-emerald-50 border-emerald-200' };
+      let html = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'].map(d => `<div class="text-center text-[10px] font-extrabold text-slate-500 py-1">${d}</div>`).join('');
+      const firstDay = new Date(demoYear, demoMonth, 1).getDay();
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      const daysInMonth = new Date(demoYear, demoMonth + 1, 0).getDate();
+      let assignments = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(demoYear, demoMonth, d);
+        const dateStr = `${demoYear}-${String(demoMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayShifts = demoSchedule[dateStr] || {};
+        html += `<div class="border ${isHoliday(date) ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white'} rounded-xl p-1.5 space-y-1 min-h-[86px]">`;
+        html += `<div class="text-xs font-extrabold text-slate-700">${d}${isHoliday(date) ? ' <span class="text-[9px] text-rose-600">FERIADO</span>' : ''}</div>`;
+        SHIFTS.forEach(shift => {
+          const pair = dayShifts[shift.id];
+          if (!Array.isArray(pair)) return;
+          assignments += pair.length;
+          html += `<div class="border ${shiftColor[shift.id]} rounded-lg px-1.5 py-1"><div class="text-[9px] font-extrabold text-slate-500">${shiftLabel[shift.id]}</div><div class="text-[10px] font-semibold text-slate-700 leading-tight">${pair.join(' + ')}</div></div>`;
+        });
+        html += '</div>';
+      }
+      container.innerHTML = html;
+      const summary = document.getElementById('demo-summary');
+      if (summary) summary.textContent = `Exemplo de ${monthName}: ${assignments} designações entre ${DEMO_PEOPLE.length} integrantes fictícios. Gere outra escala ou navegue pelos meses para conhecer o sistema.`;
+    }
+
+    async function ativarLicenca(origem, btn) {
+      const input = document.getElementById(origem === 'demo' ? 'demo-license-code-input' : 'license-code-input');
+      const msg = document.getElementById(origem === 'demo' ? 'demo-license-msg' : 'license-msg');
+      const showMsg = (text, ok) => {
+        if (!msg) return;
+        msg.textContent = text;
+        msg.className = `rounded-xl text-xs font-semibold px-3 py-2 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}`;
+      };
+      const codigo = (input?.value || '').trim();
+      if (!codigo) { showMsg('Digite o código de ativação recebido.', false); return; }
+      const originalText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Validando...'; }
+      try {
+        const resp = await fetch(LICENCA_RPC_URL, {
+          method: 'POST',
+          headers: {
+            'apikey': LICENCA_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${LICENCA_PUBLISHABLE_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_app: 'carrinho', p_codigo: codigo })
+        });
+        const data = await resp.json().catch(() => null);
+        const result = Array.isArray(data) ? data[0] : data;
+        if (resp.ok && result && result.ok && result.expira_em) {
+          localStorage.setItem(DEMO_LICENSE_KEY, result.expira_em);
+          if (input) input.value = '';
+          showMsg(result.msg || 'Código ativado com sucesso!', true);
+          mostrarDemonstracao(demoAccessInfo());
+        } else {
+          showMsg((result && result.msg) || 'Código inválido. Confira o código e tente novamente.', false);
+        }
+      } catch (error) {
+        showMsg('Não foi possível validar agora. Confira sua internet e tente novamente.', false);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      }
     }
   </script>
 <!-- EscalaPro atualizado: checklist, parceiro, solicitação/aprovação de local e disponibilidade por turno/dia -->
