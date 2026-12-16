@@ -943,6 +943,7 @@
       }catch(e){}
     }
     window.onload = function() {
+      populatePortalDropdown();
       if(INDIVIDUAL_MODE && location.hash.length>1){
         try{
           const payload=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
@@ -971,12 +972,11 @@
       if(!PUBLIC_MODE)loadScheduleFromStorage();
       renderPeopleCards();
       
-      if (!scheduleData || Object.keys(scheduleData).length === 0) {
-        generateSchedule();
-      } else {
-        renderCalendar();
-        renderStats();
-      }
+      try{
+        if (!scheduleData || Object.keys(scheduleData).length === 0) generateSchedule();
+        else { renderCalendar(); renderStats(); }
+      }catch(e){ console.error(e); }
+      populatePortalDropdown();
 
       updateHeaderMonthDisplay();
       populatePortalDropdown();
