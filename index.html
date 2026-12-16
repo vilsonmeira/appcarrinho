@@ -477,6 +477,14 @@
           </div>
         </div>
 
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fa-regular fa-calendar text-brand-600"></i> Meu calendário individual</h3>
+            <button onclick="shareIndividualLink()" class="px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-xl transition"><i class="fa-solid fa-link"></i> Compartilhar meu calendário</button>
+          </div>
+          <p class="text-xs text-slate-500">Somente os dias em que você está escalado aparecem. As outras datas ficam ocultas.</p>
+          <div id="individual-calendar"></div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <h3 class="font-bold text-slate-800 text-sm border-b pb-2 flex items-center gap-2">
@@ -915,6 +923,7 @@
     let sentChecklist = readStoredJSON('escalapro_sent_checklist', {});
 
     const PUBLIC_MODE = new URLSearchParams(location.search).get('publico')==='1';
+    const INDIVIDUAL_MODE = new URLSearchParams(location.search).get('individual')==='1';
     if(PUBLIC_MODE && location.hash.length>1){
       try{
         const payload=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
@@ -927,6 +936,21 @@
       }catch(e){}
     }
     window.onload = function() {
+      if(INDIVIDUAL_MODE && location.hash.length>1){
+        try{
+          const payload=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+          currentYear=payload.y;currentMonth=payload.m;
+          document.querySelectorAll('.no-print').forEach(el=>el.style.display='none');
+          const box=document.createElement('div');
+          box.style.cssText='max-width:900px;margin:16px auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)';
+          box.innerHTML='<h2 style="text-align:center;font-weight:800;margin-bottom:4px">Programação do Carrinho</h2>'
+            +'<p style="text-align:center;font-size:12px;color:#64748b;margin-bottom:12px">Calendário individual — somente os dias escalados aparecem</p>'
+            +individualCalendarHtml(payload.name,payload.shifts||[])
+            +'<div style="text-align:center;margin-top:14px"><button onclick="window.print()" style="background:#334155;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">Imprimir / salvar em PDF</button></div>';
+          document.getElementById('tab-schedule').prepend(box);
+          document.getElementById('schedule-export-target').style.display='none';
+        }catch(e){}
+      }
       if(PUBLIC_MODE){
         document.querySelectorAll('.no-print').forEach(el=>el.style.display='none');
         const dl=document.createElement('div');
@@ -1898,6 +1922,7 @@
         document.getElementById('portal-welcome-title').textContent = `Olá, ${p.name}!`;
         document.getElementById('portal-avatar').textContent = p.name.substring(0, 2);
         renderPortalUserShifts();
+        renderIndividualCalendar();
         renderPortalSentMessages();
         applyRolePermissions();
         switchTab(loggedPerson.role === 'MEMBER' ? 'portal' : 'schedule');
@@ -1940,6 +1965,54 @@
       if (found === 0) list.innerHTML = `<p class="text-xs text-slate-400 italic">Nenhuma designação encontrada para você neste mês.</p>`;
     }
 
+    function myShiftsData(personId){
+      const out=[];
+      Object.keys(scheduleData).sort().forEach(dateStr=>{
+        Object.keys(scheduleData[dateStr]).forEach(shiftId=>{
+          if(shiftId.startsWith('_'))return;
+          const assigned=scheduleData[dateStr][shiftId];
+          if(Array.isArray(assigned)&&assigned.includes(personId)){
+            const shift=SHIFTS.find(s=>s.id===shiftId);
+            out.push({date:dateStr,shift:shift?shift.name:shiftId,
+              location:(scheduleData[dateStr]._locations||{})[shiftId]||(shift?shift.location:''),
+              partners:assigned.filter(id=>id&&id!==personId).map(id=>people.find(x=>x.id===id)?.name||'Integrante')});
+          }
+        });
+      });
+      return out;
+    }
+    function individualCalendarHtml(name,shifts){
+      const monthName=new Date(currentYear,currentMonth,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+      const first=new Date(currentYear,currentMonth,1).getDay();
+      const days=new Date(currentYear,currentMonth+1,0).getDate();
+      const byDay={};shifts.forEach(s=>{const d=Number(s.date.slice(8,10));(byDay[d]=byDay[d]||[]).push(s)});
+      let html='<div class="text-center font-bold capitalize mb-2">'+name+' — '+monthName+'</div>'
+        +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'
+        +DAY_ABBR.map(d=>'<div style="text-align:center;font-size:10px;font-weight:800;color:#64748b">'+d+'</div>').join('');
+      for(let i=0;i<first;i++)html+='<div></div>';
+      for(let d=1;d<=days;d++){
+        if(!byDay[d]){html+='<div style="min-height:64px;border-radius:8px;background:#f8fafc"></div>';continue}
+        html+='<div style="min-height:64px;border:2px solid #0284c7;border-radius:8px;padding:4px;background:#eff6ff">'
+          +'<div style="font-weight:900;font-size:13px">'+d+'</div>'
+          +byDay[d].map(s=>'<div style="font-size:9px;line-height:1.3"><b>'+s.shift+'</b><br>'+s.location
+            +(s.partners.length?'<br>Com: '+s.partners.join(', '):'')+'</div>').join('<hr style="margin:3px 0">')
+          +'</div>';
+      }
+      return html+'</div>';
+    }
+    function renderIndividualCalendar(){
+      const el=document.getElementById('individual-calendar');
+      if(el&&loggedPerson)el.innerHTML=individualCalendarHtml(loggedPerson.name,myShiftsData(loggedPerson.id));
+    }
+    async function shareIndividualLink(){
+      if(!loggedPerson)return;
+      const payload={y:currentYear,m:currentMonth,name:loggedPerson.name,shifts:myShiftsData(loggedPerson.id)};
+      const link=location.origin+location.pathname+'?individual=1#'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const text='Meu calendário do Carrinho — '+loggedPerson.name+'\n'+link;
+      if(navigator.share){try{await navigator.share({title:'Meu calendário',text,url:link});return}catch(e){}}
+      try{await navigator.clipboard.writeText(link);alert('Link do seu calendário copiado!');}
+      catch(e){prompt('Copie o link do seu calendário:',link);}
+    }
     function submitLocationRequest() {
       if (!loggedPerson) return;
       const key = document.getElementById('location-request-shift').value;
