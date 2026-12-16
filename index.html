@@ -117,13 +117,19 @@
     .cart-illustration { display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#eff6ff,#ecfdf5); border:1px solid #bfdbfe; border-radius:14px; padding:3px 8px; }
     @media (max-width: 640px) { .calendar-scroll { padding-bottom: 8px; } }
     @media print {
+      html,body{height:auto !important}
+      #app-container{padding:0 !important}
+      #schedule-export-target{padding:4px !important;space-y:0 !important}
+      #schedule-export-target>div:first-child{padding-bottom:2px !important;margin-bottom:2px !important}
+      #schedule-export-target h2{font-size:11pt !important}
+      .cart-illustration svg{width:70px !important;height:44px !important}
       .calendar-scroll { overflow: visible !important; }
       #calendar-days-container { min-width: 0 !important; grid-template-columns: repeat(7,minmax(0,1fr)) !important; gap: 2px !important; }
       .calendar-weekday { padding: 3px 1px !important; font-size: 6pt !important; }
       .calendar-empty { min-height: 0 !important; border: 0 !important; }
-      .day-card { min-height: 112px !important; padding: 3px !important; font-size: 6pt !important; }
+      .day-card { min-height: 0 !important; padding: 2px !important; font-size: 5.5pt !important; gap:2px !important; page-break-inside:avoid; }
       .day-card .shift-card { padding: 2px !important; margin-top: 2px !important; }
-      .shift-person-name { font-size: 6pt !important; }
+      .shift-person-name { font-size: 5.5pt !important; line-height:1.15 !important; } .shift-card{font-size:5.5pt !important}
       .calendar-legend { font-size: 6pt !important; }
       .cart-illustration svg { width: 90px !important; height: 56px !important; }
     }
@@ -218,9 +224,12 @@
           </button>
 
           <button onclick="exportPDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Gerar arquivo PDF em folha única A4">
-            <i class="fa-solid fa-file-pdf"></i> <span class="hidden lg:inline">PDF A4</span>
+            <i class="fa-solid fa-download"></i> <span>Baixar PDF (1 página)</span>
           </button>
 
+          <button onclick="sharePublicLink()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Copiar link público do calendário para todos os integrantes">
+            <i class="fa-solid fa-link"></i> <span>Link para todos</span>
+          </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Imprimir em A4 Folha Única">
             <i class="fa-solid fa-print"></i> <span class="hidden lg:inline">Imprimir</span>
           </button>
@@ -905,9 +914,30 @@
     let messages = readStoredJSON('escalapro_messages', []);
     let sentChecklist = readStoredJSON('escalapro_sent_checklist', {});
 
+    const PUBLIC_MODE = new URLSearchParams(location.search).get('publico')==='1';
+    if(PUBLIC_MODE && location.hash.length>1){
+      try{
+        const payload=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+        currentYear=payload.y;currentMonth=payload.m;scheduleData=payload.s||{};
+        if(Array.isArray(payload.p)&&payload.p.length){
+          const names=Object.fromEntries(payload.p.map(x=>[x.id,x.name]));
+          people.forEach(x=>{if(names[x.id])x.name=names[x.id]});
+          payload.p.forEach(x=>{if(!people.find(y=>y.id===x.id))people.push({id:x.id,name:x.name,phone:'',maxMonthly:3,family:'',needsSeats:false,allowedDays:[...DEFAULT_DAYS],password:'',role:'MEMBER'})});
+        }
+      }catch(e){}
+    }
     window.onload = function() {
+      if(PUBLIC_MODE){
+        document.querySelectorAll('.no-print').forEach(el=>el.style.display='none');
+        const dl=document.createElement('div');
+        dl.className='no-print';
+        dl.style.cssText='display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap';
+        dl.innerHTML='<button onclick="exportPDF()" style="background:#e11d48;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">⬇ Baixar calendário em PDF (1 página)</button>'
+          +'<button onclick="window.print()" style="background:#334155;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">Imprimir</button>';
+        document.getElementById('tab-schedule').prepend(dl);
+      }
       savePeopleToStorage();
-      loadScheduleFromStorage();
+      if(!PUBLIC_MODE)loadScheduleFromStorage();
       renderPeopleCards();
       
       if (!scheduleData || Object.keys(scheduleData).length === 0) {
@@ -2175,20 +2205,31 @@
       window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
     }
 
-    function exportPDF() {
-      if (!requireRole('ADMIN', 'ASSISTANT')) return;
+    function publicLink(){
+      const payload={y:currentYear,m:currentMonth,s:scheduleData,p:people.map(x=>({id:x.id,name:x.name}))};
+      const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return location.origin+location.pathname+'?publico=1#'+encoded;
+    }
+    async function sharePublicLink(){
+      const link=publicLink();
+      const monthTitle=document.getElementById('current-month-display').textContent;
+      const text='Programação do Carrinho — '+monthTitle+'\nVeja o calendário completo neste link: '+link;
+      if(navigator.share){try{await navigator.share({title:'Programação do Carrinho',text,url:link});return}catch(e){}}
+      try{await navigator.clipboard.writeText(link);alert('Link copiado! Cole no WhatsApp para todos os integrantes visualizarem o calendário.');}
+      catch(e){prompt('Copie o link do calendário:',link);}
+    }
+    async function exportPDF() {
       const target = document.getElementById('schedule-export-target');
       const monthTitle = document.getElementById('current-month-display').textContent;
-
-      const opt = {
-        margin:       [5, 5, 5, 5],
-        filename:     `Escala_Designacoes_${monthTitle.replace(' ', '_')}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      };
-
-      html2pdf().set(opt).from(target).save();
+      const canvas = await html2canvas(target,{scale:2,useCORS:true,windowWidth:1200});
+      const img = canvas.toDataURL('image/jpeg',0.95);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+      const pageW=297,pageH=210,margin=5;
+      const ratio=Math.min((pageW-margin*2)/canvas.width,(pageH-margin*2)/canvas.height);
+      const w=canvas.width*ratio,h=canvas.height*ratio;
+      pdf.addImage(img,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);
+      pdf.save(`Programacao_Carrinho_${monthTitle.replace(/\s+/g,'_')}.pdf`);
     }
   </script>
 <!-- EscalaPro atualizado: checklist, parceiro, solicitação/aprovação de local e disponibilidade por turno/dia -->
