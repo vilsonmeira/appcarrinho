@@ -423,7 +423,7 @@
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <h2 class="text-lg font-bold text-slate-800">Área Exclusiva do Integrante</h2>
-          <p class="text-xs text-slate-500">Acesse com seu nome de usuário e senha cadastrados</p>
+          <p class="text-xs text-slate-500">Selecione seu nome e use como senha o número do seu celular cadastrado</p>
         </div>
 
         <form onsubmit="handlePortalLogin(event)" class="space-y-3">
@@ -433,7 +433,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
-            <input type="password" id="portal-password-input" required placeholder="Digite sua senha" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+            <input type="password" id="portal-password-input" required placeholder="Digite o número do seu celular" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
           </div>
           <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl transition shadow-sm">
             Entrar no Portal
@@ -806,50 +806,50 @@
 
     // COMPLETE LIST OF 44 PEOPLE (GENERAL AVAILABILITY MODE)
     const INITIAL_PEOPLE = [
-      { id: '1', name: 'LUCAS', phone: '+55(11)99331-4400', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123', role: 'MEMBER' },
-      { id: '2', name: 'SIDNEY', phone: '+55(11)99306-9153', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123', role: 'ASSISTANT' },
-      { id: '3', name: 'AMÉRICO', phone: '+55(11)96650-8440', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '123', role: 'MEMBER' },
-      { id: '4', name: 'CARLOS ALMIR', phone: '+55(13)98154-5672', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '5', name: 'ELI', phone: '+55(11)94138-2424', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '6', name: 'FABIO LIMEIRA', phone: '+55(11)94715-4977', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '7', name: 'JOSÉ APARECIDO', phone: '+55(11)98169-3509', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '8', name: 'JOSÉ MANOEL', phone: '+55(11)96055-3568', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '9', name: 'ONOFRE', phone: '+55(11)96731-5603', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '10', name: 'RODRIGO', phone: '+55(11)95449-5467', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '11', name: 'RONE', phone: '+55(11)95095-0945', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '12', name: 'VALMIR', phone: '+55(11)96365-5889', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '13', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '11910592208', role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
-      { id: '14', name: 'MARCOS', phone: '+55(11)97777-1111', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '15', name: 'PAULO', phone: '+55(11)98888-2222', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '16', name: 'ADRIANA LIM.', phone: '+55(11)96357-7712', maxMonthly: 2, family: 'LIMA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '17', name: 'ANGÉLICA', phone: '+55(11)95275-9155', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '18', name: 'DALVA ROD.', phone: '+55(11)94310-4086', maxMonthly: 2, family: 'RODRIGUES', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '19', name: 'EDNA LANDRA', phone: '+55(11)98089-5938', maxMonthly: 2, family: 'LANDRA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '20', name: 'ELENICE', phone: '+55(11)98479-7647', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '21', name: 'ELIETE', phone: '+55(11)94991-6706', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '22', name: 'FABIANA', phone: '+55(11)98620-8859', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '23', name: 'GRACINA', phone: '+55(11)98717-1153', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '24', name: 'IDALINA', phone: '+55(11)96161-8813', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '25', name: 'ISABEL MARIA', phone: '+55(11)96121-5514', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '26', name: 'ISABEL BORGES', phone: '+55(11)98218-3376', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '27', name: 'JOANA', phone: '+55(11)98207-9853', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '28', name: 'JUDITH', phone: '+55(71)98637-8915', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '29', name: 'LANE', phone: '+55(11)94926-0933', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '30', name: 'LIDI', phone: '+55(11)97189-0718', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '31', name: 'MÁRCIA', phone: '+55(11)95427-0084', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '32', name: 'MARIA DA PAZ', phone: '+55(11)98198-1836', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '33', name: 'MARIA DO CARMO', phone: '+55(11)97879-8708', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '34', name: 'MARIANA', phone: '+55(11)94681-0895', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '35', name: 'MARINEUZA', phone: '+55(11)92004-1699', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '36', name: 'MONIQUE', phone: '+55(11)94804-6826', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '37', name: 'NEIDE', phone: '+55(11)98079-9238', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '38', name: 'NOEMI', phone: '+55(11)98180-2688', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '39', name: 'ROSEMEIRE', phone: '+55(11)98601-2118', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '40', name: 'SUZANA', phone: '+55(11)95948-9715', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '41', name: 'TEREZA', phone: '+55(11)98489-3455', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '42', name: 'VANUSA', phone: '+55(11)98552-1434', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '43', name: 'CARLA', phone: '+55(11)91111-3333', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' },
-      { id: '44', name: 'BEATRIZ', phone: '+55(11)92222-4444', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '123' }
+      { id: '1', name: 'LUCAS', phone: '+55(11)99331-4400', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511993314400', role: 'MEMBER' },
+      { id: '2', name: 'SIDNEY', phone: '+55(11)99306-9153', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511993069153', role: 'ASSISTANT' },
+      { id: '3', name: 'AMÉRICO', phone: '+55(11)96650-8440', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511966508440', role: 'MEMBER' },
+      { id: '4', name: 'CARLOS ALMIR', phone: '+55(13)98154-5672', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5513981545672' },
+      { id: '5', name: 'ELI', phone: '+55(11)94138-2424', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511941382424' },
+      { id: '6', name: 'FABIO LIMEIRA', phone: '+55(11)94715-4977', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511947154977' },
+      { id: '7', name: 'JOSÉ APARECIDO', phone: '+55(11)98169-3509', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511981693509' },
+      { id: '8', name: 'JOSÉ MANOEL', phone: '+55(11)96055-3568', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511960553568' },
+      { id: '9', name: 'ONOFRE', phone: '+55(11)96731-5603', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511967315603' },
+      { id: '10', name: 'RODRIGO', phone: '+55(11)95449-5467', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511954495467' },
+      { id: '11', name: 'RONE', phone: '+55(11)95095-0945', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511950950945' },
+      { id: '12', name: 'VALMIR', phone: '+55(11)96365-5889', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511963655889' },
+      { id: '13', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511910592208', role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
+      { id: '14', name: 'MARCOS', phone: '+55(11)97777-1111', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511977771111' },
+      { id: '15', name: 'PAULO', phone: '+55(11)98888-2222', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511988882222' },
+      { id: '16', name: 'ADRIANA LIM.', phone: '+55(11)96357-7712', maxMonthly: 2, family: 'LIMA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511963577712' },
+      { id: '17', name: 'ANGÉLICA', phone: '+55(11)95275-9155', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511952759155' },
+      { id: '18', name: 'DALVA ROD.', phone: '+55(11)94310-4086', maxMonthly: 2, family: 'RODRIGUES', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511943104086' },
+      { id: '19', name: 'EDNA LANDRA', phone: '+55(11)98089-5938', maxMonthly: 2, family: 'LANDRA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511980895938' },
+      { id: '20', name: 'ELENICE', phone: '+55(11)98479-7647', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511984797647' },
+      { id: '21', name: 'ELIETE', phone: '+55(11)94991-6706', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511949916706' },
+      { id: '22', name: 'FABIANA', phone: '+55(11)98620-8859', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511986208859' },
+      { id: '23', name: 'GRACINA', phone: '+55(11)98717-1153', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511987171153' },
+      { id: '24', name: 'IDALINA', phone: '+55(11)96161-8813', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511961618813' },
+      { id: '25', name: 'ISABEL MARIA', phone: '+55(11)96121-5514', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511961215514' },
+      { id: '26', name: 'ISABEL BORGES', phone: '+55(11)98218-3376', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511982183376' },
+      { id: '27', name: 'JOANA', phone: '+55(11)98207-9853', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511982079853' },
+      { id: '28', name: 'JUDITH', phone: '+55(71)98637-8915', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5571986378915' },
+      { id: '29', name: 'LANE', phone: '+55(11)94926-0933', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511949260933' },
+      { id: '30', name: 'LIDI', phone: '+55(11)97189-0718', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511971890718' },
+      { id: '31', name: 'MÁRCIA', phone: '+55(11)95427-0084', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511954270084' },
+      { id: '32', name: 'MARIA DA PAZ', phone: '+55(11)98198-1836', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511981981836' },
+      { id: '33', name: 'MARIA DO CARMO', phone: '+55(11)97879-8708', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511978798708' },
+      { id: '34', name: 'MARIANA', phone: '+55(11)94681-0895', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511946810895' },
+      { id: '35', name: 'MARINEUZA', phone: '+55(11)92004-1699', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511920041699' },
+      { id: '36', name: 'MONIQUE', phone: '+55(11)94804-6826', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511948046826' },
+      { id: '37', name: 'NEIDE', phone: '+55(11)98079-9238', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511980799238' },
+      { id: '38', name: 'NOEMI', phone: '+55(11)98180-2688', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511981802688' },
+      { id: '39', name: 'ROSEMEIRE', phone: '+55(11)98601-2118', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511986012118' },
+      { id: '40', name: 'SUZANA', phone: '+55(11)95948-9715', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511959489715' },
+      { id: '41', name: 'TEREZA', phone: '+55(11)98489-3455', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511984893455' },
+      { id: '42', name: 'VANUSA', phone: '+55(11)98552-1434', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511985521434' },
+      { id: '43', name: 'CARLA', phone: '+55(11)91111-3333', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511911113333' },
+      { id: '44', name: 'BEATRIZ', phone: '+55(11)92222-4444', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511922224444' }
     ];
 
     // SHIFTS CONFIGURATION (07-09 AM, 09-11 AM, 16-18 PM)
@@ -898,7 +898,7 @@
     localStorage.setItem('escalapro_people', JSON.stringify(people));
     // Migração versionada: transfere a administração para VILSON e redefine a senha do administrador.
     // A versão nova força a atualização mesmo em navegadores que já aplicaram a migração anterior.
-    if (localStorage.getItem('escalapro_admin_reset_vilson_v3') !== '1') {
+    if (localStorage.getItem('escalapro_phone_password_v4') !== '1') {
       const vilsonAdmin = people.find(person => String(person.name || '').trim().toUpperCase() === 'VILSON');
       if (vilsonAdmin) {
         vilsonAdmin.role = 'ADMIN';
@@ -908,8 +908,10 @@
       }
       people.forEach(person => {
         if (String(person.name || '').trim().toUpperCase() === 'LUCAS') person.role = 'MEMBER';
+        const digits = String(person.phone || '').replace(/\D/g, '');
+        if (digits) person.password = digits;
       });
-      localStorage.setItem('escalapro_admin_reset_vilson_v3', '1');
+      localStorage.setItem('escalapro_phone_password_v4', '1');
       localStorage.setItem('escalapro_people', JSON.stringify(people));
     }
 
@@ -1915,7 +1917,10 @@
       const pass = document.getElementById('portal-password-input').value.trim();
 
       const p = people.find(item => item.id === pId);
-      if (p && pass && String(p.password || '') === pass) {
+      const passDigits = pass.replace(/\D/g, '');
+      const phoneDigits = p ? String(p.phone || '').replace(/\D/g, '') : '';
+      const phoneOk = passDigits && phoneDigits && (passDigits === phoneDigits || passDigits === phoneDigits.replace(/^55/, '') || '55' + passDigits === phoneDigits);
+      if (p && pass && (String(p.password || '') === pass || phoneOk)) {
         loggedPerson = { ...p, role: p.role || 'MEMBER' };
         document.getElementById('portal-login-card').classList.add('hidden');
         document.getElementById('portal-logged-content').classList.remove('hidden');
