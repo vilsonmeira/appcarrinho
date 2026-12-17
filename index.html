@@ -778,6 +778,20 @@
           <p class="text-[11px] text-emerald-800">Ex.: para cadastrar o filho, escolha “Filho(a) de” e selecione o pai ou a mãe. O vínculo contrário é criado automaticamente no outro cadastro.</p>
         </div>
         <p class="text-[11px] text-slate-500">Parceiros de sexo diferente só são mantidos sem alerta quando forem cônjuges ou familiares (ex.: filho(a) com pai/mãe). Nos outros casos, a escala mostra o botão “Trocar parceiro”.</p>
+        <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-sky-900 uppercase">⭐ Parceiros preferidos <span id="preferred-count" class="normal-case font-semibold"></span></div>
+            <p class="text-[11px] text-sky-800 mt-0.5">Escolha até 5 pessoas para trabalhar no mesmo horário. A escala automática prioriza esses parceiros quando estiverem disponíveis.</p>
+            <input type="search" id="preferred-search" oninput="renderPartnerPickers()" placeholder="🔎 Buscar pessoa..." class="w-full mt-2 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+            <div id="preferred-list" class="mt-2 max-h-36 overflow-y-auto space-y-1 bg-white rounded-xl border border-sky-100 p-2"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-rose-900 uppercase">🚫 Evitar trabalhar junto <span id="avoid-count" class="normal-case font-semibold"></span></div>
+            <p class="text-[11px] text-rose-800 mt-0.5">A escala automática evita escalar esta pessoa com quem estiver marcado aqui. Se for inevitável, o calendário mostra um alerta.</p>
+            <input type="search" id="avoid-search" oninput="renderPartnerPickers()" placeholder="🔎 Buscar pessoa..." class="w-full mt-2 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+            <div id="avoid-list" class="mt-2 max-h-36 overflow-y-auto space-y-1 bg-white rounded-xl border border-rose-100 p-2"></div>
+          </div>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sobrenome / Família</label>
           <input type="text" id="person-family" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="ex: SILVA, BORGES">
@@ -1015,7 +1029,7 @@
       role: ['ADMIN', 'ASSISTANT', 'MEMBER'].includes(person.role) ? person.role : 'MEMBER',
       allowedDays: Array.isArray(person.allowedDays) ? person.allowedDays : [...DEFAULT_DAYS],
       frequencyByDay: Object.fromEntries(Array.from({ length: 7 }, (_, day) => [day, person.frequencyByDay?.[day] || 'weekly'])),
-      sex: person.sex || '', spouseId: person.spouseId || '', familyLinks: Array.isArray(person.familyLinks) ? person.familyLinks.filter(l=>l&&l.personId&&l.relation) : [], secretQuestion: person.secretQuestion || '',
+      sex: person.sex || '', spouseId: person.spouseId || '', familyLinks: Array.isArray(person.familyLinks) ? person.familyLinks.filter(l=>l&&l.personId&&l.relation) : [], preferredPartnerIds: Array.isArray(person.preferredPartnerIds) ? person.preferredPartnerIds.slice(0,5) : [], avoidPartnerIds: Array.isArray(person.avoidPartnerIds) ? person.avoidPartnerIds : [], secretQuestion: person.secretQuestion || '',
       secretAnswer: person.secretAnswer || ''
     }));
     // Grava a lista restaurada para que ela permaneça disponível nas próximas aberturas.
@@ -1326,6 +1340,7 @@
           const person1 = people.find(person => person.id === p1Id);
           const person2 = people.find(person => person.id === p2Id);
           const mixedNonSpouse = person1 && person2 && person1.sex && person2.sex && person1.sex !== person2.sex && !areFamily(person1, person2);
+          const avoidPair = person1 && person2 && avoidsPartner(person1, person2);
           const safeName1 = person1 ? String(person1.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           const safeName2 = person2 ? String(person2.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           let peopleHTML = '';
@@ -1346,6 +1361,7 @@
           shiftsHTML += `<div class="shift-card ${shiftClass} border ${hasDuplicateAlert ? 'border-rose-500 ring-1 ring-rose-300' : ''} space-y-1">
             <div class="flex flex-col gap-0.5"><span class="text-[10px] font-extrabold text-slate-800">${timeLabel}</span><span class="text-[9px] font-bold text-slate-600">${shift.location}</span></div>
             ${hasDuplicateAlert ? '<div class="text-[9px] font-bold text-rose-700">⚠ Repetido no dia</div>' : ''}
+            ${avoidPair ? '<div class="text-[9px] font-bold text-rose-700">🚫 Estão na lista de evitar trabalhar junto</div>' : ''}
             ${mixedNonSpouse ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
             ${peopleHTML}
           </div>`;
@@ -1404,6 +1420,34 @@
       renderEditingFamilyLinks();
     }
     function removeFamilyLink(index){editingFamilyLinks.splice(index,1);renderEditingFamilyLinks();}
+    function prefersPartner(a,b){return Boolean(a&&b&&((a.preferredPartnerIds||[]).includes(b.id)||(b.preferredPartnerIds||[]).includes(a.id)));}
+    function preferenceScore(a,b){if(!a||!b)return 0;return ((a.preferredPartnerIds||[]).includes(b.id)?1:0)+((b.preferredPartnerIds||[]).includes(a.id)?1:0);}
+    function avoidsPartner(a,b){return Boolean(a&&b&&((a.avoidPartnerIds||[]).includes(b.id)||(b.avoidPartnerIds||[]).includes(a.id)));}
+    let editingPreferredIds=[], editingAvoidIds=[], editingPersonId='';
+    function partnerPickerHTML(type, selected, query){
+      const q=(query||'').toLowerCase();
+      const list=people.filter(x=>x.id!==editingPersonId&&x.name.toLowerCase().includes(q));
+      if(!list.length)return '<div class="text-[11px] text-slate-500 px-1 py-1">Nenhuma pessoa encontrada.</div>';
+      return list.map(x=>'<label class="flex items-center gap-2 text-xs font-medium text-slate-700 px-1 py-1 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" class="w-4 h-4" '+(selected.includes(x.id)?'checked':'')+' onchange="togglePartnerPref(\''+type+'\',\''+x.id+'\',this.checked)"><span>'+x.name+'</span></label>').join('');
+    }
+    function renderPartnerPickers(){
+      const pl=document.getElementById('preferred-list'),al=document.getElementById('avoid-list');if(!pl||!al)return;
+      pl.innerHTML=partnerPickerHTML('preferred',editingPreferredIds,document.getElementById('preferred-search')?.value);
+      al.innerHTML=partnerPickerHTML('avoid',editingAvoidIds,document.getElementById('avoid-search')?.value);
+      document.getElementById('preferred-count').textContent='('+editingPreferredIds.length+'/5)';
+      document.getElementById('avoid-count').textContent='('+editingAvoidIds.length+' marcada'+(editingAvoidIds.length===1?'':'s')+')';
+    }
+    function togglePartnerPref(type,id,checked){
+      if(type==='preferred'){
+        if(checked&&editingPreferredIds.length>=5&&!editingPreferredIds.includes(id)){alert('Você pode escolher no máximo 5 parceiros preferidos. Desmarque um para escolher outro.');renderPartnerPickers();return;}
+        editingPreferredIds=checked?[...new Set([...editingPreferredIds,id])].slice(0,5):editingPreferredIds.filter(x=>x!==id);
+        if(checked)editingAvoidIds=editingAvoidIds.filter(x=>x!==id);
+      }else{
+        editingAvoidIds=checked?[...new Set([...editingAvoidIds,id])]:editingAvoidIds.filter(x=>x!==id);
+        if(checked)editingPreferredIds=editingPreferredIds.filter(x=>x!==id);
+      }
+      renderPartnerPickers();
+    }
     function isMixedNonSpouse(aId,bId){
       const a=people.find(p=>p.id===aId),b=people.find(p=>p.id===bId);
       return Boolean(a&&b&&a.sex&&b.sex&&a.sex!==b.sex&&!areFamily(a,b));
@@ -1412,7 +1456,8 @@
       if(!requireRole('ADMIN','ASSISTANT'))return;
       const pair=scheduleData[dateStr]?.[shiftId];
       if(!pair||!isMixedNonSpouse(pair[0],pair[1]))return;
-      // procura outra vaga no mês para trocar o segundo parceiro sem criar novo conflito
+      const personA=people.find(p=>p.id===pair[0]), personB=people.find(p=>p.id===pair[1]);
+      const options=[];
       for(const otherDate of Object.keys(scheduleData).sort()){
         for(const otherShift of Object.keys(scheduleData[otherDate])){
           if(otherShift.startsWith('_'))continue;
@@ -1423,19 +1468,28 @@
             const candidate=other[slot];
             if(!candidate||candidate===pair[0]||candidate===pair[1])continue;
             const otherPartner=other[slot===0?1:0];
+            const cand=people.find(p=>p.id===candidate), op=people.find(p=>p.id===otherPartner);
             if(isMixedNonSpouse(pair[0],candidate))continue;
             if(otherPartner&&isMixedNonSpouse(otherPartner,pair[1]))continue;
-            const candName=people.find(p=>p.id===candidate)?.name||'';
-            const oldName=people.find(p=>p.id===pair[1])?.name||'';
-            if(!confirm('Trocar '+oldName+' por '+candName+' neste horário? '+oldName+' assume o horário de '+candName+' em '+otherDate.split('-').reverse().join('/')+'.'))return;
-            other[slot]=pair[1];pair[1]=candidate;
-            saveScheduleToStorage();renderCalendar();renderStats();
-            alert('Parceiro trocado com sucesso.');
-            return;
+            if(avoidsPartner(personA,cand))continue;
+            if(op&&avoidsPartner(op,personB))continue;
+            options.push({otherDate,otherShift,other,slot,candidate,score:preferenceScore(personA,cand)+(op?preferenceScore(op,personB):0)});
           }
         }
       }
-      alert('Não encontrei uma troca automática sem criar outro conflito neste mês. Use o modo Manual para escolher outro parceiro.');
+      options.sort((a,b)=>b.score-a.score);
+      const best=options[0];
+      if(best){
+        const candName=people.find(p=>p.id===best.candidate)?.name||'';
+        const oldName=people.find(p=>p.id===pair[1])?.name||'';
+        const prefNote=best.score>0?' (parceiro preferido ⭐)':'';
+        if(!confirm('Trocar '+oldName+' por '+candName+prefNote+' neste horário? '+oldName+' assume o horário de '+candName+' em '+best.otherDate.split('-').reverse().join('/')+'.'))return;
+        best.other[best.slot]=pair[1];pair[1]=best.candidate;
+        saveScheduleToStorage();renderCalendar();renderStats();
+        alert('Parceiro trocado com sucesso.');
+        return;
+      }
+      alert('Não encontrei uma troca automática sem criar outro conflito (incluindo a lista de evitar) neste mês. Use o modo Manual para escolher outro parceiro.');
     }
     function handleIndividualChange(dateStr, shiftId, index, newPersonId) {
       if (!requireRole('ADMIN', 'ASSISTANT')) return;
@@ -1462,6 +1516,11 @@
         if (shiftId === 'T1' && isAfternoonBlocked(date)) { alert('Não há programação à tarde neste dia ou feriado.'); renderCalendar(); return; }
       }
 
+      if (newPersonId) {
+        const otherId = scheduleData[dateStr][shiftId][index === 0 ? 1 : 0];
+        const a = people.find(p => p.id === newPersonId), b = people.find(p => p.id === otherId);
+        if (a && b && avoidsPartner(a, b) && !confirm('⚠ '+a.name+' e '+b.name+' estão na lista de evitar trabalhar junto. Escalar mesmo assim?')) { renderCalendar(); return; }
+      }
       scheduleData[dateStr][shiftId][index] = newPersonId;
 
       saveScheduleToStorage();
@@ -1518,25 +1577,18 @@
 
     function pickBalancedPairByAvailability(availableList, counts) {
       if (!availableList || availableList.length < 2) return null;
-
-      const familyGroups = {};
-      availableList.forEach(p => {
-        if (p.family && p.family.trim() !== '') {
-          const famKey = p.family.trim().toUpperCase();
-          if (!familyGroups[famKey]) familyGroups[famKey] = [];
-          familyGroups[famKey].push(p);
-        }
-      });
-
-      for (const famKey in familyGroups) {
-        if (familyGroups[famKey].length >= 2) {
-          const sortedFamily = familyGroups[famKey].sort((a, b) => counts[a.id] - counts[b.id]);
-          return [sortedFamily[0], sortedFamily[1]];
-        }
+      let best=null, bestScore=Infinity, bestAvoid=null, bestAvoidScore=Infinity;
+      for(let i=0;i<availableList.length;i++)for(let j=i+1;j<availableList.length;j++){
+        const a=availableList[i],b=availableList[j];
+        let score=(counts[a.id]||0)+(counts[b.id]||0);
+        score-=preferenceScore(a,b)*1.5;               // preferidos primeiro (mútuo vale mais)
+        if(areFamily(a,b))score-=0.75;                  // familiares juntos
+        else if(a.family&&b.family&&a.family.trim().toUpperCase()===b.family.trim().toUpperCase())score-=0.5;
+        if(a.sex&&b.sex&&a.sex!==b.sex&&!areFamily(a,b))score+=2; // evita alerta de sexo diferente
+        if(avoidsPartner(a,b)){ if(score<bestAvoidScore){bestAvoidScore=score;bestAvoid=[a,b];} continue; }
+        if(score<bestScore){bestScore=score;best=[a,b];}
       }
-
-      const sorted = [...availableList].sort((a, b) => counts[a.id] - counts[b.id]);
-      return [sorted[0], sorted[1]];
+      return best||bestAvoid; // só usa lista de evitar se não houver alternativa (calendário alerta)
     }
 
     function renderPeopleCards(filteredList = null) {
@@ -1558,6 +1610,9 @@
           ? `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium"><i class="fa-solid fa-house-user"></i> ${person.family}</span>` 
           : '';
 
+        const prefNames=(person.preferredPartnerIds||[]).map(id=>people.find(x=>x.id===id)?.name).filter(Boolean);
+        const avoidNames=(person.avoidPartnerIds||[]).map(id=>people.find(x=>x.id===id)?.name).filter(Boolean);
+        const partnerTags=(prefNames.length?`<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold">⭐ Prefere: ${prefNames.join(', ')}</span>`:'')+(avoidNames.length?`<span class="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">🚫 Evitar: ${avoidNames.join(', ')}</span>`:'');
         const familyLinksTag = familyLinksText(person).map(t=>`<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">👪 ${t}</span>`).join('');
         const accessibilityTag = person.needsSeats
           ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-wheelchair"></i> Requer Assento</span>`
@@ -1583,6 +1638,7 @@
                   ${roleTag}
                   ${familyTag}
                   ${familyLinksTag}
+                  ${partnerTags}
                   ${accessibilityTag}
                 </div>
                 <p class="text-xs text-slate-400"><i class="fa-brands fa-whatsapp text-emerald-500"></i> ${person.phone}</p>
@@ -1715,6 +1771,9 @@
           document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
           document.getElementById('person-family-relation').value='';
           renderEditingFamilyLinks();
+          editingPersonId=p.id; editingPreferredIds=[...(p.preferredPartnerIds||[])].slice(0,5); editingAvoidIds=[...(p.avoidPartnerIds||[])];
+          document.getElementById('preferred-search').value=''; document.getElementById('avoid-search').value='';
+          renderPartnerPickers();
           document.getElementById('person-needs-seats').checked = Boolean(p.needsSeats);
 
           if (deleteBtn) deleteBtn.classList.remove('hidden');
@@ -1746,6 +1805,9 @@
         document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
         document.getElementById('person-family-relation').value='';
         renderEditingFamilyLinks();
+        editingPersonId=''; editingPreferredIds=[]; editingAvoidIds=[];
+        document.getElementById('preferred-search').value=''; document.getElementById('avoid-search').value='';
+        renderPartnerPickers();
         document.getElementById('person-needs-seats').checked = false;
         if (deleteBtn) deleteBtn.classList.add('hidden');
         
@@ -1779,7 +1841,7 @@
 
       if (confirm(`Tem certeza que deseja excluir o integrante "${p.name}"?`)) {
         people = people.filter(item => item.id !== id);
-        people.forEach(item=>{ if(item.spouseId===id)item.spouseId=''; item.familyLinks=(item.familyLinks||[]).filter(l=>l.personId!==id); });
+        people.forEach(item=>{ if(item.spouseId===id)item.spouseId=''; item.familyLinks=(item.familyLinks||[]).filter(l=>l.personId!==id); item.preferredPartnerIds=(item.preferredPartnerIds||[]).filter(x=>x!==id); item.avoidPartnerIds=(item.avoidPartnerIds||[]).filter(x=>x!==id); });
         
         Object.keys(scheduleData).forEach(dateStr => {
           Object.keys(scheduleData[dateStr]).forEach(shiftId => {
@@ -1817,6 +1879,8 @@
       const pendingPerson=document.getElementById('person-family-person').value;
       if(pendingRelation&&pendingPerson&&!editingFamilyLinks.some(l=>l.personId===pendingPerson&&l.relation===pendingRelation))editingFamilyLinks.push({personId:pendingPerson,relation:pendingRelation});
       const familyLinks=editingFamilyLinks.map(l=>({...l}));
+      const preferredPartnerIds=[...new Set(editingPreferredIds)].slice(0,5);
+      const avoidPartnerIds=[...new Set(editingAvoidIds)].filter(x=>!preferredPartnerIds.includes(x));
       const conjugeLink=familyLinks.find(l=>l.relation==='conjuge');
       if(!spouseId&&conjugeLink)spouseId=conjugeLink.personId;
       const needsSeats = Boolean(document.getElementById('person-needs-seats').checked);
@@ -1843,10 +1907,10 @@
             alert('O sistema precisa manter pelo menos um administrador.');
             return;
           }
-          people[index] = { ...oldPerson, id, name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+          people[index] = { ...oldPerson, id, name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         }
       } else {
-        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         people.push(newPerson);
       }
 
