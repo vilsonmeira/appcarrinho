@@ -138,6 +138,42 @@
       .cart-illustration svg { width: 90px !important; height: 56px !important; }
     }
 
+
+    /* ===== Folha A4 paisagem de uma página (PDF e impressão) ===== */
+    #a4-print-sheet { display:none; box-sizing:border-box; width:289mm; height:201mm; padding:3mm 4mm; background:#fff; color:#0f172a; font-family:Inter,Arial,sans-serif; overflow:hidden; }
+    #a4-print-sheet.pdf-capturing { display:block !important; position:fixed; left:-12000px; top:0; z-index:-1; }
+    #a4-print-sheet * { box-sizing:border-box; }
+    .a4-head { height:11mm; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #164e63; padding-bottom:1.5mm; }
+    .a4-title { font-size:17pt; line-height:1; font-weight:900; letter-spacing:-.02em; }
+    .a4-subtitle { font-size:9.5pt; line-height:1.15; font-weight:700; color:#475569; margin-top:1mm; text-transform:capitalize; }
+    .a4-badge { font-size:8pt; font-weight:900; color:#fff; background:#164e63; border-radius:999px; padding:1.6mm 3mm; white-space:nowrap; }
+    .a4-weekdays { height:6mm; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1mm; margin-top:1.5mm; }
+    .a4-weekday { display:flex; align-items:center; justify-content:center; border-radius:1.2mm; color:#fff; background:#164e63; font-size:7.5pt; font-weight:900; letter-spacing:.06em; }
+    .a4-weekday:first-child { background:#991b1b; } .a4-weekday:last-child { background:#a16207; }
+    .a4-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1mm; margin-top:1mm; height:169mm; }
+    .a4-day { min-width:0; min-height:0; overflow:hidden; border:1px solid #cbd5e1; border-radius:1.6mm; padding:1.2mm; background:#fff; display:flex; flex-direction:column; gap:1mm; }
+    .a4-day.sunday { background:#fff1f2; border-color:#fda4af; } .a4-day.saturday { background:#fffbeb; border-color:#fcd34d; }
+    .a4-day.holiday { background:#fdf2f8; border-color:#f9a8d4; } .a4-empty { background:#f8fafc; border:1px dashed #e2e8f0; border-radius:1.6mm; }
+    .a4-day-head { height:4.2mm; display:flex; align-items:center; justify-content:space-between; font-size:8pt; font-weight:900; line-height:1; }
+    .a4-holiday-tag { font-size:5.5pt; color:#9d174d; background:#fbcfe8; border-radius:999px; padding:.5mm 1.2mm; }
+    .a4-shift { flex:1; min-height:0; overflow:hidden; border:1px solid; border-radius:1.2mm; padding:.8mm 1.1mm; }
+    .a4-shift.m1 { background:#eff6ff; border-color:#93c5fd; } .a4-shift.m2 { background:#fffbeb; border-color:#fcd34d; }
+    .a4-shift.t1 { background:#ecfdf5; border-color:#86efac; } .a4-shift.blocked { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; }
+    .a4-shift-top { display:flex; justify-content:space-between; gap:1mm; font-size:6.2pt; line-height:1.05; font-weight:900; white-space:nowrap; overflow:hidden; }
+    .a4-shift-top span:last-child { color:#475569; font-size:5.8pt; overflow:hidden; text-overflow:ellipsis; }
+    .a4-name { font-size:7.4pt; line-height:1.12; font-weight:800; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .a4-name.empty { color:#94a3b8; font-size:6.5pt; font-style:italic; }
+    .a4-weeks-4 .a4-name, .a4-weeks-5 .a4-name { font-size:8.2pt; }
+    .a4-weeks-4 .a4-shift-top, .a4-weeks-5 .a4-shift-top { font-size:6.8pt; }
+    .a4-legend { height:6mm; display:flex; align-items:center; justify-content:center; gap:5mm; font-size:7pt; font-weight:800; color:#334155; }
+    .a4-legend i { display:inline-block; width:3mm; height:3mm; border-radius:.7mm; vertical-align:-.6mm; margin-right:1mm; border:1px solid #94a3b8; }
+    @media print {
+      @page { size:A4 landscape; margin:4mm; }
+      html, body { width:289mm !important; height:201mm !important; margin:0 !important; padding:0 !important; background:#fff !important; overflow:hidden !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      body > *:not(#a4-print-sheet) { display:none !important; }
+      #a4-print-sheet { display:block !important; position:static !important; page-break-inside:avoid; break-inside:avoid; }
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -232,7 +268,7 @@
           </button>
 
           <button onclick="exportPDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Gerar arquivo PDF em folha única A4">
-            <i class="fa-solid fa-download"></i> <span>Baixar PDF (1 página)</span>
+            <i class="fa-solid fa-download"></i> <span>Baixar PDF (1 página A4)</span>
           </button>
 
           <button onclick="exportBackup()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Baixar cópia de segurança dos dados"><i class="fa-solid fa-database"></i> <span>Backup</span></button>
@@ -1129,7 +1165,7 @@
         const dl=document.createElement('div');
         dl.className='no-print';
         dl.style.cssText='display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap';
-        dl.innerHTML='<button onclick="exportPDF()" style="background:#e11d48;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">⬇ Baixar calendário em PDF (1 página)</button>'
+        dl.innerHTML='<button onclick="exportPDF()" style="background:#e11d48;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">⬇ Baixar PDF (1 página A4)</button>'
           +'<button onclick="window.print()" style="background:#334155;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">Imprimir</button>';
         document.getElementById('tab-schedule').prepend(dl);
       }
@@ -2672,18 +2708,104 @@
       try{await navigator.clipboard.writeText(link);alert('Link copiado! Cole no WhatsApp para todos os integrantes visualizarem o calendário.');}
       catch(e){prompt('Copie o link do calendário:',link);}
     }
+    function pdfEscape(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function pdfPersonName(id) {
+      const person = people.find(item => String(item.id) === String(id));
+      return person ? person.name : '';
+    }
+    // Monta uma folha dedicada exatamente no tamanho útil do A4 paisagem.
+    // É esta folha (e não a tela inteira do celular) que vai para o PDF e
+    // para a impressão, por isso o mês inteiro cabe em uma página só.
+    function buildA4Sheet() {
+      const sheet = document.getElementById('a4-print-sheet');
+      if (!sheet) return null;
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const firstWeekday = new Date(currentYear, currentMonth, 1).getDay();
+      const weeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+      const monthTitle = new Date(currentYear, currentMonth, 1)
+        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      const weekdayNames = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+      const shiftMeta = {
+        M1: { cls:'m1', time:'07h–09h', place:'PRAÇA' },
+        M2: { cls:'m2', time:'09h–11h', place:'DROGASIL / JAPONÊS' },
+        T1: { cls:'t1', time:'16h–18h', place:'REAL MIX / PRÉDIOS' }
+      };
+      let cells = '';
+      for (let blank = 0; blank < firstWeekday; blank++) cells += '<div class="a4-empty"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(currentYear, currentMonth, day);
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const holiday = isHoliday(date);
+        const dayClass = holiday ? 'holiday' : date.getDay() === 0 ? 'sunday' : date.getDay() === 6 ? 'saturday' : '';
+        let shifts = '';
+        SHIFTS.forEach(shift => {
+          const meta = shiftMeta[shift.id];
+          if (shift.id === 'T1' && isAfternoonBlocked(date)) {
+            shifts += `<div class="a4-shift blocked"><div class="a4-shift-top"><span>${meta.time}</span><span>SEM PROGRAMAÇÃO</span></div><div class="a4-name empty">Sem programação</div></div>`;
+            return;
+          }
+          const assigned = (scheduleData[dateStr] && scheduleData[dateStr][shift.id]) || [];
+          const names = [pdfPersonName(assigned[0]), pdfPersonName(assigned[1])];
+          shifts += `<div class="a4-shift ${meta.cls}"><div class="a4-shift-top"><span>${meta.time}</span><span>${meta.place}</span></div>`
+            + names.map(name => `<div class="a4-name${name ? '' : ' empty'}">${pdfEscape(name || 'DISPONÍVEL')}</div>`).join('')
+            + '</div>';
+        });
+        cells += `<div class="a4-day ${dayClass}"><div class="a4-day-head"><span>DIA ${day}</span>${holiday ? '<span class="a4-holiday-tag">FERIADO</span>' : ''}</div>${shifts}</div>`;
+      }
+      const trailing = weeks * 7 - firstWeekday - daysInMonth;
+      for (let blank = 0; blank < trailing; blank++) cells += '<div class="a4-empty"></div>';
+      sheet.className = 'a4-weeks-' + weeks;
+      sheet.dataset.weeks = String(weeks);
+      sheet.dataset.days = String(daysInMonth);
+      sheet.innerHTML = `<div class="a4-head"><div><div class="a4-title">Programação do Carrinho</div>`
+        + `<div class="a4-subtitle">${pdfEscape(monthTitle)}</div></div><div class="a4-badge">A4 · 1 PÁGINA</div></div>`
+        + `<div class="a4-weekdays">${weekdayNames.map(name => `<div class="a4-weekday">${name}</div>`).join('')}</div>`
+        + `<div class="a4-grid" style="grid-template-rows:repeat(${weeks},minmax(0,1fr))">${cells}</div>`
+        + `<div class="a4-legend"><span><i style="background:#eff6ff"></i>07h–09h · PRAÇA</span>`
+        + `<span><i style="background:#fffbeb"></i>09h–11h · DROGASIL / JAPONÊS</span>`
+        + `<span><i style="background:#ecfdf5"></i>16h–18h · REAL MIX / PRÉDIOS</span>`
+        + `<span><i style="background:#fdf2f8"></i>FERIADO / SEM TARDE</span></div>`;
+      return sheet;
+    }
+    window.addEventListener('beforeprint', function () {
+      if (!INDIVIDUAL_MODE) buildA4Sheet();
+    });
     async function exportPDF() {
-      const target = document.getElementById('schedule-export-target');
-      const monthTitle = document.getElementById('current-month-display').textContent;
-      const canvas = await html2canvas(target,{scale:2,useCORS:true,windowWidth:1200});
-      const img = canvas.toDataURL('image/jpeg',0.95);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
-      const pageW=297,pageH=210,margin=5;
-      const ratio=Math.min((pageW-margin*2)/canvas.width,(pageH-margin*2)/canvas.height);
-      const w=canvas.width*ratio,h=canvas.height*ratio;
-      pdf.addImage(img,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);
-      pdf.save(`Programacao_Carrinho_${monthTitle.replace(/\s+/g,'_')}.pdf`);
+      const buttons = document.querySelectorAll('button[onclick="exportPDF()"]');
+      const originalLabels = Array.from(buttons).map(btn => btn.innerHTML);
+      let sheet = null;
+      try {
+        if (typeof html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('Biblioteca de PDF ainda não carregou. Verifique a internet e tente novamente.');
+        }
+        sheet = buildA4Sheet();
+        if (!sheet) throw new Error('Folha A4 não encontrada.');
+        buttons.forEach(btn => { btn.disabled = true; btn.innerHTML = 'Gerando PDF…'; });
+        sheet.classList.add('pdf-capturing');
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = await html2canvas(sheet, {
+          scale: 2.5, useCORS: true, backgroundColor: '#ffffff',
+          width: sheet.offsetWidth, height: sheet.offsetHeight,
+          windowWidth: Math.max(1400, sheet.offsetWidth + 80)
+        });
+        const monthTitle = new Date(currentYear, currentMonth, 1)
+          .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        const fileMonth = monthTitle.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
+        // Uma única página, ocupando a folha A4 inteira (297 x 210 mm).
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 297, 210);
+        pdf.save(`Programacao_Carrinho_${fileMonth}_A4.pdf`);
+      } catch (error) {
+        console.error(error);
+        alert('Não foi possível gerar o PDF agora. ' + (error && error.message ? error.message : 'Tente novamente.'));
+      } finally {
+        if (sheet) sheet.classList.remove('pdf-capturing');
+        buttons.forEach((btn, index) => { btn.disabled = false; btn.innerHTML = originalLabels[index]; });
+      }
     }
 
     /* ===== MODELO COMERCIAL: demonstração, teste de 7 dias e licença =====
@@ -2964,5 +3086,6 @@
       }
     })();
   </script>
+  <div id="a4-print-sheet" data-pdf-version="a4-1-pagina-v2" aria-hidden="true"></div>
 </body>
 </html>

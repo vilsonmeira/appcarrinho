@@ -2,7 +2,7 @@
 // Estratégia: rede primeiro para a página (nunca prende versão velha quando há
 // internet) e cache como reserva para abrir offline. Dados do app ficam no
 // localStorage e não são tocados aqui.
-const CACHE = 'carrinho-publicacao-v1';
+const CACHE = 'carrinho-publicacao-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg'];
 
 self.addEventListener('install', (event) => {
