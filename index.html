@@ -103,7 +103,7 @@
 
     /* Calendário mensal em grade de domingo a sábado */
     .calendar-scroll { width: 100%; overflow-x: auto; }
-    #calendar-days-container { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 980px; gap: 6px; }
+    #calendar-days-container { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 0; gap: 6px; }
     .calendar-weekday { padding: 8px 4px; text-align: center; border-radius: 8px; color: #fff; background: #164e63; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
     .calendar-weekday:first-child { background: #991b1b; }
     .calendar-weekday:last-child { background: #a16207; }
@@ -207,6 +207,40 @@
     #ajuda-janela { position: fixed; inset: 0; z-index: 95; background: rgba(15,23,42,.65); display: none; align-items: center; justify-content: center; padding: 18px; }
     #ajuda-janela.aberta { display: flex; }
     @media print { #barra-janela, #tela-dividida, #ajuda-janela { display: none !important; } body { padding-top: 0 !important; } }
+
+    /* ===== Correção de tela + zoom do calendário (zoom-calendario-v1) ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+    body > * { min-width: 0; max-width: 100%; }
+    body > header, #app-container { width: 100%; min-width: 0; }
+    #app-container, #tab-schedule, #schedule-export-target, #demo-panel, #demo-panel > div { min-width: 0; max-width: 100%; }
+    img, svg, video, canvas, iframe { max-width: 100%; }
+    button, input, select, textarea { max-width: 100%; }
+    header nav { max-width: 100%; min-width: 0; }
+    #barra-janela { max-width: calc(100vw - 12px); }
+    .calendar-scroll { max-width: 100%; min-width: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; border-radius: 12px; }
+    #calendar-days-container { --cal-zoom: 1; --cal-font: 1; width: calc(100% * var(--cal-zoom)); min-width: 0; max-width: none; }
+    #calendar-days-container .day-card { min-height: calc(158px * var(--cal-font)); min-width: 0; }
+    #calendar-days-container .shift-card { font-size: calc(9px * var(--cal-font)); min-width: 0; }
+    #calendar-days-container .shift-person-name { font-size: calc(10px * var(--cal-font)); }
+    #calendar-days-container .calendar-weekday { font-size: calc(10px * var(--cal-font)); overflow-wrap: anywhere; }
+    #calendar-days-container select { width: 100%; min-width: 0; }
+    #zoom-calendario { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    #zoom-calendario .zoom-rotulo { font-size: 12px; font-weight: 800; color: #334155; margin-right: 2px; }
+    #zoom-calendario button { min-width: 46px; height: 44px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f1f5f9; color: #0f172a; font-family: inherit; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    #zoom-calendario button:active { background: #bae6fd; }
+    #zoom-calendario button:disabled { opacity: .4; cursor: default; }
+    #zoom-cal-nivel { min-width: 58px; text-align: center; font-size: 14px; font-weight: 900; color: #0369a1; }
+    #zoom-cal-normal { font-size: 13px !important; }
+    #zoom-calendario .zoom-dica { font-size: 11px; color: #64748b; font-weight: 600; }
+    @media (max-width: 480px) {
+      header nav { width: 100%; }
+      header nav button { flex: 1 1 auto; justify-content: center; }
+      #current-month-display, #demo-month-display { min-width: 0 !important; padding-left: 6px; padding-right: 6px; }
+      #schedule-export-target { padding: 10px; }
+      .cart-illustration img { width: 72px !important; height: 72px !important; }
+    }
+    @media print { #zoom-calendario { display: none !important; } #calendar-days-container { width: 100% !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
@@ -408,6 +442,14 @@
           </div>
         </div>
 
+        <div id="zoom-calendario" class="no-print" data-version="zoom-calendario-v1" role="toolbar" aria-label="Zoom do calendário">
+          <span class="zoom-rotulo">🔍 Zoom do calendário</span>
+          <button type="button" id="zoom-cal-menos" title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
+          <span id="zoom-cal-nivel" aria-live="polite">100%</span>
+          <button type="button" id="zoom-cal-mais" title="Ampliar o calendário" aria-label="Ampliar o calendário">+</button>
+          <button type="button" id="zoom-cal-normal" title="Voltar ao tamanho normal, cabendo na tela" aria-label="Voltar ao tamanho normal">⤢ Normal</button>
+          <span class="zoom-dica">ou faça pinça com dois dedos no calendário</span>
+        </div>
         <div class="calendar-scroll overflow-x-auto">
           <div id="calendar-days-container" class="grid gap-2"></div>
         </div>
@@ -4032,5 +4074,72 @@
     })();
   </script>
   <div id="a4-print-sheet" data-pdf-version="a4-1-pagina-v2" aria-hidden="true"></div>
+  <script>
+  /* ===== Zoom do calendário: botões, pinça e voltar ao normal (zoom-calendario-v1) ===== */
+  (function () {
+    var rolagem = document.querySelector('.calendar-scroll');
+    var grade = document.getElementById('calendar-days-container');
+    var nivel = document.getElementById('zoom-cal-nivel');
+    var btnMenos = document.getElementById('zoom-cal-menos');
+    var btnMais = document.getElementById('zoom-cal-mais');
+    var btnNormal = document.getElementById('zoom-cal-normal');
+    if (!rolagem || !grade || !nivel || !btnMenos || !btnMais || !btnNormal) return;
+    var MIN = 0.6, MAX = 3;
+    function limitar(z) { return Math.min(MAX, Math.max(MIN, z)); }
+    var zoom = limitar(parseFloat(localStorage.getItem('escalapro_cal_zoom')) || 1);
+    function aplicar(novo, centro) {
+      var anterior = zoom;
+      zoom = limitar(novo);
+      grade.style.setProperty('--cal-zoom', zoom);
+      grade.style.setProperty('--cal-font', Math.min(2.2, Math.max(0.85, 0.55 + zoom * 0.55)));
+      nivel.textContent = Math.round(zoom * 100) + '%';
+      btnMenos.disabled = zoom <= MIN + 0.001;
+      btnMais.disabled = zoom >= MAX - 0.001;
+      try { localStorage.setItem('escalapro_cal_zoom', String(zoom)); } catch (e) {}
+      if (centro && anterior !== zoom) {
+        var razao = zoom / anterior;
+        rolagem.scrollLeft = (rolagem.scrollLeft + centro.x) * razao - centro.x;
+        rolagem.scrollTop = (rolagem.scrollTop + centro.y) * razao - centro.y;
+      }
+    }
+    function centroDaTela() { return { x: rolagem.clientWidth / 2, y: rolagem.clientHeight / 2 }; }
+    btnMais.addEventListener('click', function () { aplicar(zoom * 1.25, centroDaTela()); });
+    btnMenos.addEventListener('click', function () { aplicar(zoom / 1.25, centroDaTela()); });
+    btnNormal.addEventListener('click', function () { aplicar(1); rolagem.scrollLeft = 0; rolagem.scrollTop = 0; });
+    rolagem.addEventListener('dblclick', function (e) {
+      var r = rolagem.getBoundingClientRect();
+      aplicar(zoom > 1.05 ? 1 : 2, { x: e.clientX - r.left, y: e.clientY - r.top });
+    });
+    rolagem.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      var r = rolagem.getBoundingClientRect();
+      aplicar(zoom * (e.deltaY < 0 ? 1.1 : 0.9), { x: e.clientX - r.left, y: e.clientY - r.top });
+    }, { passive: false });
+    var pinca = null;
+    function distancia(t) {
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    rolagem.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 2) { pinca = null; return; }
+      var r = rolagem.getBoundingClientRect();
+      pinca = {
+        dist0: distancia(e.touches), zoom0: zoom,
+        centro: { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left,
+                  y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }
+      };
+    }, { passive: true });
+    rolagem.addEventListener('touchmove', function (e) {
+      if (!pinca || e.touches.length !== 2) return;
+      e.preventDefault();
+      aplicar(pinca.zoom0 * distancia(e.touches) / pinca.dist0, pinca.centro);
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(function (ev) {
+      rolagem.addEventListener(ev, function () { pinca = null; }, { passive: true });
+    });
+    aplicar(zoom);
+  })();
+  </script>
 </body>
 </html>
