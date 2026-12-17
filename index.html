@@ -408,6 +408,10 @@
             <i class="fa-brands fa-whatsapp text-lg"></i> <span>Enviar para Todos</span>
           </button>
 
+          <button onclick="abrirAvisosAmanha()" data-version="login-celular-lembretes-v1" class="admin-only bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Enviar lembrete no WhatsApp para quem está escalado amanhã">
+            <i class="fa-solid fa-bell"></i> <span>Avisar escalados de amanhã</span>
+          </button>
+
           <button onclick="exportWhatsApp()" class="admin-only bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5" title="Enviar resumo geral para grupo do WhatsApp">
             <i class="fa-solid fa-share-nodes text-xs"></i> <span class="hidden lg:inline">Resumo Geral</span>
           </button>
@@ -608,12 +612,17 @@
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <h2 class="text-lg font-bold text-slate-800">Área Exclusiva do Integrante</h2>
-          <p class="text-xs text-slate-500">Selecione seu nome e entre com sua senha própria, sua digital cadastrada ou, no primeiro acesso, o número do seu celular cadastrado</p>
+          <p class="text-xs text-slate-500">Entre pelo celular cadastrado ou selecione seu nome, com sua senha própria, sua digital cadastrada ou, no primeiro acesso, o número do seu celular cadastrado</p>
         </div>
 
         <form onsubmit="handlePortalLogin(event)" class="space-y-3">
+          <div data-version="login-celular-lembretes-v1">
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">📱 Entrar pelo celular cadastrado</label>
+            <input type="tel" id="portal-phone-input" inputmode="tel" autocomplete="tel" oninput="identificarPorCelular()" placeholder="Digite só o número do seu celular (com DDD)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+            <p id="portal-phone-status" class="text-[11px] text-slate-500 mt-1">Digitando o celular cadastrado, o sistema identifica você automaticamente. Depois é só colocar sua senha própria (ou a digital). Se preferir, selecione o nome abaixo.</p>
+          </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecione seu Nome</label>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ou selecione seu Nome</label>
             <select id="portal-user-select" onchange="atualizarStatusBiometriaLogin()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></select>
           </div>
           <div>
@@ -768,6 +777,7 @@
               <i class="fa-solid fa-calendar-days"></i> Ver escala completa
             </button>
             <button onclick="toggleMinhaSenha()" data-version="senha-digital-v1" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">🔐 Minha senha</button>
+            <button onclick="toggleCalendarioLembretes()" data-version="login-celular-lembretes-v1" class="px-3 py-1.5 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-xl transition">📅 Calendário e lembretes</button>
             <button onclick="toggleMinhaDisponibilidade()" data-version="disponibilidade-v1" class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl transition">🗓️ Minha disponibilidade</button>
             <button onclick="shareMyOwnScheduleWhatsApp()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-sm"></i> Minha Escala no WhatsApp
@@ -801,6 +811,41 @@
           </div>
         </div>
 
+
+
+        <div id="alarme-designacao-banner" data-version="login-celular-lembretes-v1" class="hidden bg-rose-600 text-white rounded-2xl p-4 shadow-lg space-y-2">
+          <div class="font-extrabold text-base">🔔 <span id="alarme-designacao-texto"></span></div>
+          <div class="flex flex-wrap gap-2">
+            <a id="alarme-parceiro-wa" href="#" target="_blank" rel="noopener" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💬 Falar com o parceiro no WhatsApp</a>
+            <button type="button" onclick="document.getElementById('alarme-designacao-banner').classList.add('hidden');pararAlarmeVoz()" class="px-3 py-2 rounded-xl bg-white text-rose-700 text-xs font-bold">Entendi</button>
+            <button type="button" onclick="desligarAlarmeDesignacao()" class="px-3 py-2 rounded-xl bg-rose-800 text-white text-xs font-bold">Desligar alarme</button>
+          </div>
+        </div>
+
+        <div id="calendario-lembretes-panel" data-version="login-celular-lembretes-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-sky-200 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm">📅 Calendário do celular e lembrete um dia antes</h3>
+          <p class="text-xs text-slate-500">Adicione suas designações ao calendário do celular: cada uma entra com dia, horário, local, parceiro e <strong>alarme 1 dia antes</strong> no próprio calendário. Aqui no aplicativo, o alarme sonoro/de voz toca ao abrir o app (e no horário escolhido, com o app aberto), e a notificação aparece se você permitir. <strong>Mensagem automática de WhatsApp sem abrir o aplicativo não existe neste sistema</strong> — isso exige a API oficial do WhatsApp Business/nuvem; por isso o administrador tem o botão “Avisar escalados de amanhã” com a mensagem pronta.</p>
+          <div id="lembrete-proxima" class="text-xs font-semibold text-sky-900 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">Carregando suas próximas designações…</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="baixarICSDesignacoes()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">📅 Adicionar minhas designações ao calendário</button>
+            <button type="button" onclick="ativarNotificacoesLembrete()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">🔔 Ativar notificações</button>
+            <button type="button" onclick="testarAlarmeVoz()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">▶️ Testar alarme e voz</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-semibold text-slate-700">
+            <label class="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2"><input type="checkbox" id="lembrete-ativo" class="w-4 h-4" onchange="salvarConfigLembrete()"> Alarme ligado</label>
+            <label class="rounded-xl border border-slate-200 px-3 py-2">Avisar
+              <select id="lembrete-quando" onchange="salvarConfigLembrete()" class="ml-1 rounded-lg border border-slate-200 px-2 py-1">
+                <option value="vespera">Um dia antes</option>
+                <option value="dia">No dia</option>
+                <option value="ambos">Um dia antes e no dia</option>
+              </select>
+            </label>
+            <label class="rounded-xl border border-slate-200 px-3 py-2">Horário do aviso da véspera
+              <input type="time" id="lembrete-hora" value="19:00" onchange="salvarConfigLembrete()" class="ml-1 rounded-lg border border-slate-200 px-2 py-1">
+            </label>
+          </div>
+          <p id="lembrete-status" class="text-[11px] text-slate-500"></p>
+        </div>
 
         <div id="minha-disponibilidade-panel" data-version="disponibilidade-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-amber-200 space-y-4">
           <h3 class="font-bold text-slate-800 text-sm">🗓️ Minha disponibilidade — indisponível e férias</h3>
@@ -853,7 +898,10 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fa-regular fa-calendar text-brand-600"></i> Meu calendário individual</h3>
-            <button onclick="shareIndividualLink()" class="px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-xl transition"><i class="fa-solid fa-link"></i> Compartilhar meu calendário</button>
+            <span class="flex flex-wrap gap-2">
+              <button onclick="baixarICSDesignacoes()" data-version="login-celular-lembretes-v1" class="px-3 py-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition">📅 Adicionar minhas designações ao calendário</button>
+              <button onclick="shareIndividualLink()" class="px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-xl transition"><i class="fa-solid fa-link"></i> Compartilhar meu calendário</button>
+            </span>
           </div>
           <p class="text-xs text-slate-500">Somente os dias em que você está escalado aparecem. As outras datas ficam ocultas.</p>
           <div id="individual-calendar"></div>
@@ -935,6 +983,25 @@
               <i class="fa-brands fa-whatsapp text-sm"></i> Enviar por WhatsApp
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LEMBRETE UM DIA ANTES (administrador dispara no WhatsApp) -->
+  <div id="avisos-amanha-modal" data-version="login-celular-lembretes-v1" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-100">
+      <div class="bg-brand-900 text-white px-5 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-bell text-amber-300"></i> Lembrete: escalados de amanhã</h3>
+          <p class="text-xs text-slate-300">Mensagem pronta para cada integrante. Toque em enviar em cada um — o WhatsApp não dispara sozinho sem a API oficial.</p>
+        </div>
+        <button onclick="document.getElementById('avisos-amanha-modal').classList.add('hidden')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="avisos-amanha-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="document.getElementById('avisos-amanha-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Fechar</button>
         </div>
       </div>
     </div>
@@ -1481,7 +1548,7 @@
         document.getElementById('portal-logged-content').classList.remove('hidden');
         document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
         document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
-        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();renderDispPanel();applyRolePermissions();
+        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();renderDispPanel();applyRolePermissions();verificarLembretesDesignacao();
         if(sessionPerson.mustChangePassword){ loginAuthKind='must-change-session'; switchTab('portal'); toggleMinhaSenha(true); }
         else switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
       }else switchTab('portal');
@@ -2858,9 +2925,8 @@
       alert('Digital removida deste aparelho. Entre com sua senha.');
     }
     async function entrarComDigital(){
-      const pId=document.getElementById('portal-user-select').value;
-      const p=people.find(item=>item.id===pId);
-      if(!p){alert('Selecione seu nome antes de usar a digital.');return;}
+      const p=pessoaDoLogin();
+      if(!p){alert('Digite seu celular cadastrado ou selecione seu nome antes de usar a digital.');return;}
       if(!biometriaSuportada()){alert('Este celular/navegador não suporta digital no aplicativo web. Entre com sua senha.');return;}
       const saved=credencialBiometria(p.id);
       if(!saved?.credentialId){alert('Nenhuma digital cadastrada neste aparelho para '+p.name+'. Entre com a senha, abra “Minha senha” e cadastre a digital.');return;}
@@ -2893,9 +2959,8 @@
     }
 
     async function gerarSenhaTemporariaWhatsApp(){
-      const pId=document.getElementById('portal-user-select').value;
-      const p=people.find(item=>item.id===pId);
-      if(!p){alert('Selecione seu nome antes de gerar a senha temporária.');return;}
+      const p=pessoaDoLogin();
+      if(!p){alert('Digite seu celular cadastrado ou selecione seu nome antes de gerar a senha temporária.');return;}
       let phone=phoneDigitsOf(p);
       if(!phone){alert('Não há WhatsApp cadastrado para este integrante. Peça ajuda ao administrador.');return;}
       if(!phone.startsWith('55'))phone='55'+phone;
@@ -2919,10 +2984,9 @@
     }
 
     function loadSecretQuestion() {
-      const pId = document.getElementById('portal-user-select').value;
-      const p = people.find(item => item.id === pId);
+      const p = pessoaDoLogin();
       if (!p) {
-        alert('Selecione seu nome antes de continuar.');
+        alert('Digite seu celular cadastrado ou selecione seu nome antes de continuar.');
         return;
       }
       if (!p.secretQuestion || !(p.secretAnswerHash || p.secretAnswer)) {
@@ -2934,8 +2998,7 @@
     }
 
     async function resetPasswordWithSecret() {
-      const pId = document.getElementById('portal-user-select').value;
-      const p = people.find(item => item.id === pId);
+      const p = pessoaDoLogin();
       const answer = document.getElementById('recovery-secret-answer').value.trim().toLocaleLowerCase('pt-BR');
       const newPassword = document.getElementById('recovery-new-password').value;
       const confirm = document.getElementById('recovery-new-password-confirm')?.value || '';
@@ -2982,6 +3045,7 @@
       renderDispPanel();
       applyRolePermissions();
       refreshMinhaSenhaPanel();
+      verificarLembretesDesignacao();
       if(p.mustChangePassword||kind==='initial'||!p.passwordHash){
         switchTab('portal');
         toggleMinhaSenha(true);
@@ -2993,6 +3057,12 @@
 
     async function handlePortalLogin(e) {
       e.preventDefault();
+      const phoneInput = document.getElementById('portal-phone-input');
+      if (phoneInput && phoneInput.value.trim() && !identificarPorCelular() && encontrarPorCelular(phoneInput.value).length !== 1) {
+        const errCel=document.getElementById('login-error');
+        if(errCel){errCel.textContent='Celular não identificado no cadastro. Confira o número com DDD ou selecione seu nome.';errCel.classList.remove('hidden');}
+        return;
+      }
       const pId = document.getElementById('portal-user-select').value;
       const pass = document.getElementById('portal-password-input').value.trim();
       if (pId === '__teste__') {
@@ -3016,6 +3086,10 @@
     }
 
     function handlePortalLogout() {
+      if (lembreteTimer) { clearInterval(lembreteTimer); lembreteTimer = null; }
+      pararAlarmeVoz();
+      document.getElementById('alarme-designacao-banner')?.classList.add('hidden');
+      document.getElementById('calendario-lembretes-panel')?.classList.add('hidden');
       loggedPerson = null;
       loginAuthKind = '';
       localStorage.removeItem('escalapro_session');
@@ -3049,7 +3123,8 @@
             const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
             const location = (scheduleData[dateStr]._locations || {})[shiftId] || (shiftObj ? shiftObj.location : '');
             const option = document.createElement('option'); option.value = `${dateStr}|${shiftId}`; option.textContent = `${formattedDate} — ${shiftObj ? shiftObj.name : shiftId}`; if(select) select.appendChild(option);
-            list.innerHTML += `<div class="p-3 bg-brand-50 border border-brand-100 rounded-xl flex justify-between items-center text-xs gap-3"><div><span class="font-bold text-brand-900">${formattedDate}</span><span class="text-slate-600 block">${shiftObj ? shiftObj.name : shiftId} · ${location}</span><span class="text-slate-600 block">Parceiro(s): <b>${partners.length ? partners.join(', ') : 'Sem parceiro definido'}</b></span></div><span class="px-2 py-1 bg-brand-600 text-white font-bold rounded-lg text-[10px]">Confirmado</span></div>`;
+            const dGoogle = { date:dateStr, shiftId, location, partners, inicio:new Date(dateStr+'T'+String((SHIFT_TIMES[shiftId]||[7])[0]).padStart(2,'0')+':00:00'), fim:new Date(dateStr+'T'+String((SHIFT_TIMES[shiftId]||[7,9])[1]).padStart(2,'0')+':00:00') };
+            list.innerHTML += `<div class="p-3 bg-brand-50 border border-brand-100 rounded-xl flex justify-between items-center text-xs gap-3"><div><span class="font-bold text-brand-900">${formattedDate}</span><span class="text-slate-600 block">${shiftObj ? shiftObj.name : shiftId} · ${location}</span><span class="text-slate-600 block">Parceiro(s): <b>${partners.length ? partners.join(', ') : 'Sem parceiro definido'}</b></span><a href="${googleCalendarLink(dGoogle)}" target="_blank" rel="noopener" class="inline-block mt-1 text-sky-700 font-bold hover:underline">📅 Adicionar esta ao Google Calendar</a></div><span class="px-2 py-1 bg-brand-600 text-white font-bold rounded-lg text-[10px]">Confirmado</span></div>`;
           }
         });
       });
@@ -3110,6 +3185,334 @@
       if(navigator.share){try{await navigator.share({title:'Meu calendário',text,url:link});return}catch(e){}}
       try{await navigator.clipboard.writeText(link);alert('Link do seu calendário copiado!');}
       catch(e){prompt('Copie o link do seu calendário:',link);}
+    }
+
+
+    /* ===== Login pelo celular + calendário .ics + lembrete/alarme um dia antes (login-celular-lembretes-v1) =====
+       Honesto: sem nuvem/API oficial, WhatsApp automático sem abrir o app não existe.
+       O que funciona no aparelho: .ics com alarme 1 dia antes, notificação permitida,
+       alarme sonoro/voz ao abrir o app ou no horário com o app aberto. */
+    const SHIFT_TIMES = { M1:[7,9], M2:[9,11], T1:[16,18] };
+    let lembreteTimer = null;
+
+    function normalizarCelular(valor){
+      let d = String(valor||'').replace(/\D/g,'');
+      if ((d.length===12||d.length===13) && d.startsWith('55')) d = d.slice(2);
+      return d;
+    }
+    function encontrarPorCelular(valor){
+      const alvo = normalizarCelular(valor);
+      if (alvo.length < 10) return [];
+      return people.filter(x => normalizarCelular(x.phone) === alvo);
+    }
+    function identificarPorCelular(){
+      const input = document.getElementById('portal-phone-input');
+      const status = document.getElementById('portal-phone-status');
+      if (!input || !status) return null;
+      const bruto = input.value.trim();
+      if (!bruto) { status.textContent = 'Digitando o celular cadastrado, o sistema identifica você automaticamente. Depois é só colocar sua senha própria (ou a digital). Se preferir, selecione o nome abaixo.'; return null; }
+      const achados = encontrarPorCelular(bruto);
+      if (achados.length === 1) {
+        const select = document.getElementById('portal-user-select');
+        if (select) { select.value = achados[0].id; atualizarStatusBiometriaLogin(); }
+        status.textContent = '✅ Integrante identificado: ' + achados[0].name + '. Agora coloque sua senha própria ou toque em entrar com a digital.';
+        return achados[0];
+      }
+      if (achados.length > 1) {
+        status.textContent = '⚠️ Esse celular está cadastrado para mais de um integrante. Selecione seu nome abaixo para entrar.';
+        return null;
+      }
+      status.textContent = normalizarCelular(bruto).length >= 10
+        ? '❌ Celular não encontrado no cadastro. Confira o número com DDD ou selecione seu nome abaixo.'
+        : 'Continue digitando o celular com DDD…';
+      return null;
+    }
+    function pessoaDoLogin(){
+      const phoneInput = document.getElementById('portal-phone-input');
+      if (phoneInput && phoneInput.value.trim()) {
+        const achado = identificarPorCelular();
+        if (achado) return achado;
+        if (encontrarPorCelular(phoneInput.value).length !== 1) return null;
+      }
+      const pId = document.getElementById('portal-user-select')?.value;
+      return people.find(item => item.id === pId) || null;
+    }
+
+    function designacoesDaPessoa(personId){
+      const fontes = [{ dados: scheduleData }];
+      const hoje = new Date();
+      [[hoje.getFullYear(), hoje.getMonth()], [currentYear, currentMonth]].forEach(([y,m])=>{
+        try { const raw = localStorage.getItem('escalapro_schedule_' + y + '_' + m); if (raw) fontes.push({ dados: JSON.parse(raw) }); } catch(e){}
+      });
+      const prox = new Date(hoje.getFullYear(), hoje.getMonth()+1, 1);
+      try { const raw = localStorage.getItem('escalapro_schedule_' + prox.getFullYear() + '_' + prox.getMonth()); if (raw) fontes.push({ dados: JSON.parse(raw) }); } catch(e){}
+      const mapa = new Map();
+      fontes.forEach(({dados})=>{
+        Object.keys(dados||{}).forEach(dateStr=>{
+          Object.keys(dados[dateStr]||{}).forEach(shiftId=>{
+            if (shiftId.startsWith('_') || !SHIFT_TIMES[shiftId]) return;
+            const assigned = dados[dateStr][shiftId];
+            if (!Array.isArray(assigned) || !assigned.includes(personId)) return;
+            const shift = SHIFTS.find(x=>x.id===shiftId);
+            const parceiros = assigned.filter(id=>id && id!==personId).map(id=>people.find(x=>x.id===id)).filter(Boolean);
+            mapa.set(dateStr+'|'+shiftId, {
+              date: dateStr, shiftId,
+              shiftName: shift ? shift.name : shiftId,
+              location: (dados[dateStr]._locations||{})[shiftId] || (shift ? shift.location : ''),
+              partners: parceiros.map(x=>x.name),
+              partnerPhones: parceiros.map(x=>normalizarCelular(x.phone)).filter(Boolean),
+              inicio: new Date(dateStr+'T'+String(SHIFT_TIMES[shiftId][0]).padStart(2,'0')+':00:00'),
+              fim: new Date(dateStr+'T'+String(SHIFT_TIMES[shiftId][1]).padStart(2,'0')+':00:00')
+            });
+          });
+        });
+      });
+      return [...mapa.values()].sort((a,b)=>a.inicio-b.inicio);
+    }
+    function fmtDataBR(d){ return d.toLocaleDateString('pt-BR'); }
+    function fmtHoraDesignacao(d){
+      const t = SHIFT_TIMES[d.shiftId];
+      return t ? (String(t[0]).padStart(2,'0')+'h às '+String(t[1]).padStart(2,'0')+'h') : d.shiftName;
+    }
+    function textoDesignacao(d, quando){
+      const parceiro = d.partners.length ? d.partners.join(', ') : 'parceiro a definir';
+      return 'Você tem uma designação ' + quando + ' (' + fmtDataBR(d.inicio) + '), ' + fmtHoraDesignacao(d) + ', ' + d.location + ', com ' + parceiro + '. Entre em contato com o parceiro urgente.';
+    }
+    function icsDataHora(d){
+      const z = n=>String(n).padStart(2,'0');
+      return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'T'+z(d.getHours())+z(d.getMinutes())+'00';
+    }
+    function icsEscape(t){ return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+    function gerarICS(person, designacoes){
+      const linhas = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Carrinho de Publicacao//Designacoes//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+      designacoes.forEach(d=>{
+        const parceiro = d.partners.length ? d.partners.join(', ') : 'A definir';
+        linhas.push('BEGIN:VEVENT',
+          'UID:carrinho-'+person.id+'-'+d.date+'-'+d.shiftId+'@av-solucoes-digitais',
+          'DTSTAMP:'+icsDataHora(new Date()),
+          'DTSTART:'+icsDataHora(d.inicio),
+          'DTEND:'+icsDataHora(d.fim),
+          'SUMMARY:'+icsEscape('Carrinho de Publicação — '+d.location),
+          'LOCATION:'+icsEscape(d.location),
+          'DESCRIPTION:'+icsEscape('Designação do Carrinho de Publicação. Horário: '+fmtHoraDesignacao(d)+'. Local: '+d.location+'. Parceiro: '+parceiro+'. Entre em contato com o parceiro urgente.'),
+          'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P1D',
+          'DESCRIPTION:'+icsEscape(textoDesignacao(d,'amanhã')),
+          'END:VALARM','END:VEVENT');
+      });
+      linhas.push('END:VCALENDAR');
+      return linhas.join('\r\n')+'\r\n';
+    }
+    function baixarICSDesignacoes(){
+      if (!loggedPerson) { alert('Entre primeiro para adicionar suas designações ao calendário.'); return; }
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      const futuras = designacoesDaPessoa(loggedPerson.id).filter(d=>d.fim >= hoje);
+      if (!futuras.length) { alert('Nenhuma designação futura encontrada para você neste aparelho. Confira se a escala do mês está salva aqui.'); return; }
+      const blob = new Blob([gerarICS(loggedPerson, futuras)], {type:'text/calendar;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'minhas-designacoes-carrinho.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+      const status = document.getElementById('lembrete-status');
+      if (status) status.textContent = '📅 Arquivo com ' + futuras.length + ' designação(ões) gerado, cada uma com alarme 1 dia antes. Abra o arquivo baixado e confirme adicionar ao calendário do celular.';
+    }
+    function googleCalendarLink(d){
+      const params = new URLSearchParams({
+        action:'TEMPLATE',
+        text:'Carrinho de Publicação — '+d.location,
+        dates:icsDataHora(d.inicio)+'/'+icsDataHora(d.fim),
+        details:'Designação do Carrinho de Publicação. Parceiro: '+(d.partners.join(', ')||'A definir')+'. Entre em contato com o parceiro urgente.',
+        location:d.location
+      });
+      return 'https://calendar.google.com/calendar/render?'+params.toString();
+    }
+
+    function configLembrete(){
+      const padrao = { ativo:true, quando:'ambos', hora:'19:00' };
+      if (!loggedPerson) return padrao;
+      try { return {...padrao, ...(JSON.parse(localStorage.getItem('escalapro_lembrete_'+loggedPerson.id)||'{}'))}; } catch(e){ return padrao; }
+    }
+    function salvarConfigLembrete(){
+      if (!loggedPerson) return;
+      const cfg = {
+        ativo: document.getElementById('lembrete-ativo')?.checked !== false,
+        quando: document.getElementById('lembrete-quando')?.value || 'ambos',
+        hora: document.getElementById('lembrete-hora')?.value || '19:00'
+      };
+      localStorage.setItem('escalapro_lembrete_'+loggedPerson.id, JSON.stringify(cfg));
+      atualizarPainelLembretes();
+      verificarLembretesDesignacao(false);
+    }
+    function desligarAlarmeDesignacao(){
+      const chk = document.getElementById('lembrete-ativo');
+      if (chk) chk.checked = false;
+      salvarConfigLembrete();
+      document.getElementById('alarme-designacao-banner')?.classList.add('hidden');
+      pararAlarmeVoz();
+    }
+    function toggleCalendarioLembretes(){
+      const panel = document.getElementById('calendario-lembretes-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      atualizarPainelLembretes();
+      if (!panel.classList.contains('hidden')) panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function atualizarPainelLembretes(){
+      const cfg = configLembrete();
+      const chk=document.getElementById('lembrete-ativo'), sel=document.getElementById('lembrete-quando'), hora=document.getElementById('lembrete-hora');
+      if (chk) chk.checked = cfg.ativo;
+      if (sel) sel.value = cfg.quando;
+      if (hora) hora.value = cfg.hora;
+      const el = document.getElementById('lembrete-proxima');
+      if (!el || !loggedPerson) return;
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      const futuras = designacoesDaPessoa(loggedPerson.id).filter(d=>d.fim>=hoje);
+      el.textContent = futuras.length
+        ? '📌 Próxima: ' + fmtDataBR(futuras[0].inicio) + ', ' + fmtHoraDesignacao(futuras[0]) + ', ' + futuras[0].location + ', com ' + (futuras[0].partners.join(', ')||'parceiro a definir') + '. Total de ' + futuras.length + ' designação(ões) futura(s) neste aparelho.'
+        : 'Nenhuma designação futura encontrada para você neste aparelho.';
+      const status = document.getElementById('lembrete-status');
+      if (status && !status.textContent) {
+        status.textContent = ('Notification' in window)
+          ? (Notification.permission==='granted' ? '🔔 Notificações permitidas neste aparelho.' : 'Notificações ainda não permitidas: toque em “Ativar notificações”. Mesmo sem permissão, o alarme aparece ao abrir o aplicativo e o calendário (.ics) avisa 1 dia antes.')
+          : 'Este navegador não suporta notificações. Use o calendário (.ics), que avisa 1 dia antes, e o alarme ao abrir o aplicativo.';
+      }
+    }
+    async function ativarNotificacoesLembrete(){
+      const status = document.getElementById('lembrete-status');
+      if (!('Notification' in window)) { if (status) status.textContent='Este navegador não suporta notificações. Use o calendário (.ics) com alarme 1 dia antes.'; return; }
+      try {
+        const perm = await Notification.requestPermission();
+        if (status) status.textContent = perm==='granted'
+          ? '🔔 Notificações ativadas. Com o aplicativo aberto ou ao abrir, você recebe o aviso da designação. Para aviso garantido com o aplicativo fechado, adicione ao calendário (.ics).'
+          : 'Notificação não permitida. Você ainda pode usar o calendário (.ics) e o alarme ao abrir o aplicativo.';
+        if (perm==='granted') verificarLembretesDesignacao(false);
+      } catch(e){ if (status) status.textContent='Não foi possível ativar notificações neste aparelho. Use o calendário (.ics).'; }
+    }
+    function pararAlarmeVoz(){ try { speechSynthesis.cancel(); } catch(e){} }
+    function tocarAlarmeSonoro(){
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [0,0.35,0.7].forEach(atraso=>{
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.frequency.value = 880; osc.type = 'sine';
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime+atraso);
+          gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime+atraso+0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+atraso+0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(ctx.currentTime+atraso); osc.stop(ctx.currentTime+atraso+0.32);
+        });
+      } catch(e){}
+    }
+    function falarAlarme(texto){
+      try {
+        pararAlarmeVoz();
+        const fala = new SpeechSynthesisUtterance(texto);
+        fala.lang = 'pt-BR'; fala.rate = 0.95;
+        const voz = speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));
+        if (voz) fala.voice = voz;
+        speechSynthesis.speak(fala);
+      } catch(e){}
+    }
+    function dispararAlarmeDesignacao(d, quando){
+      const texto = textoDesignacao(d, quando);
+      const banner = document.getElementById('alarme-designacao-banner');
+      const textoEl = document.getElementById('alarme-designacao-texto');
+      if (textoEl) textoEl.textContent = texto;
+      const wa = document.getElementById('alarme-parceiro-wa');
+      if (wa) {
+        if (d.partnerPhones.length) {
+          let fone = d.partnerPhones[0]; if (!fone.startsWith('55')) fone = '55'+fone;
+          wa.href = 'https://wa.me/'+fone+'?text='+encodeURIComponent('Olá, '+(d.partners[0]||'')+'! Temos designação no Carrinho '+(quando==='amanhã'?'amanhã':'hoje')+' ('+fmtDataBR(d.inicio)+'), '+fmtHoraDesignacao(d)+', '+d.location+'. Podemos confirmar?');
+          wa.classList.remove('hidden');
+        } else wa.classList.add('hidden');
+      }
+      if (banner) { banner.classList.remove('hidden'); banner.scrollIntoView({behavior:'smooth',block:'center'}); }
+      tocarAlarmeSonoro();
+      falarAlarme(texto);
+      try {
+        if ('Notification' in window && Notification.permission==='granted') {
+          new Notification('🔔 Designação do Carrinho '+(quando==='amanhã'?'amanhã':'hoje'), { body:texto, tag:'carrinho-'+d.date+'-'+d.shiftId });
+        }
+      } catch(e){}
+      try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){}
+    }
+    function testarAlarmeVoz(){
+      if (!loggedPerson) { alert('Entre primeiro para testar o alarme.'); return; }
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      const futuras = designacoesDaPessoa(loggedPerson.id).filter(d=>d.fim>=hoje);
+      if (futuras.length) dispararAlarmeDesignacao(futuras[0], 'amanhã');
+      else {
+        const exemplo = { date:hoje.toISOString().slice(0,10), shiftId:'M1', shiftName:'07:00 às 09:00 AM', location:'PRAÇA', partners:['seu parceiro'], partnerPhones:[], inicio:new Date(), fim:new Date() };
+        dispararAlarmeDesignacao(exemplo, 'amanhã');
+      }
+    }
+    function verificarLembretesDesignacao(){
+      if (!loggedPerson || PUBLIC_MODE || INDIVIDUAL_MODE) return;
+      atualizarPainelLembretes();
+      const cfg = configLembrete();
+      if (lembreteTimer) { clearInterval(lembreteTimer); lembreteTimer = null; }
+      if (!cfg.ativo) return;
+      const checar = ()=>{
+        if (!loggedPerson) return;
+        const agora = new Date();
+        const hojeStr = agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0')+'-'+String(agora.getDate()).padStart(2,'0');
+        const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()+1);
+        const amanhaStr = amanha.getFullYear()+'-'+String(amanha.getMonth()+1).padStart(2,'0')+'-'+String(amanha.getDate()).padStart(2,'0');
+        const [hh,mm] = String(cfg.hora||'19:00').split(':').map(Number);
+        const horaAviso = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), hh||19, mm||0);
+        designacoesDaPessoa(loggedPerson.id).forEach(d=>{
+          let quando = null;
+          if (d.date===amanhaStr && (cfg.quando==='vespera'||cfg.quando==='ambos') && agora>=horaAviso) quando='amanhã';
+          if (d.date===hojeStr && (cfg.quando==='dia'||cfg.quando==='ambos') && agora < d.fim) quando='hoje';
+          if (!quando) return;
+          const chave = 'escalapro_lembrete_disparado_'+loggedPerson.id+'_'+d.date+'_'+d.shiftId+'_'+quando;
+          if (localStorage.getItem(chave)) return;
+          localStorage.setItem(chave, new Date().toISOString());
+          dispararAlarmeDesignacao(d, quando);
+        });
+      };
+      checar();
+      lembreteTimer = setInterval(checar, 60000);
+    }
+
+    /* Administrador: mensagem pronta um dia antes para os escalados de amanhã */
+    function abrirAvisosAmanha(){
+      if (!requireRole('ADMIN')) return;
+      const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
+      const dateStr = amanha.getFullYear()+'-'+String(amanha.getMonth()+1).padStart(2,'0')+'-'+String(amanha.getDate()).padStart(2,'0');
+      let dados = (currentYear===amanha.getFullYear() && currentMonth===amanha.getMonth()) ? scheduleData : {};
+      try { const raw = localStorage.getItem('escalapro_schedule_'+amanha.getFullYear()+'_'+amanha.getMonth()); if (raw) dados = JSON.parse(raw); } catch(e){}
+      const lista = document.getElementById('avisos-amanha-list');
+      const itens = [];
+      Object.keys(dados[dateStr]||{}).forEach(shiftId=>{
+        if (shiftId.startsWith('_') || !SHIFT_TIMES[shiftId]) return;
+        const assigned = dados[dateStr][shiftId];
+        if (!Array.isArray(assigned)) return;
+        const shift = SHIFTS.find(x=>x.id===shiftId);
+        const location = (dados[dateStr]._locations||{})[shiftId] || (shift?shift.location:'');
+        assigned.filter(Boolean).forEach(personId=>{
+          const pessoa = people.find(x=>x.id===personId);
+          if (!pessoa) return;
+          const parceiros = assigned.filter(id=>id && id!==personId).map(id=>people.find(x=>x.id===id)?.name).filter(Boolean);
+          const d = { date:dateStr, shiftId, shiftName:shift?shift.name:shiftId, location, partners:parceiros, inicio:new Date(dateStr+'T00:00:00'), fim:new Date(dateStr+'T00:00:00') };
+          itens.push({ pessoa, d });
+        });
+      });
+      if (!itens.length) {
+        lista.innerHTML = '<p class="text-xs text-slate-500 italic">Ninguém escalado amanhã ('+fmtDataBR(amanha)+') na escala salva neste aparelho. Gere/salve a escala do mês primeiro.</p>';
+      } else {
+        lista.innerHTML = itens.map(({pessoa,d})=>{
+          let fone = normalizarCelular(pessoa.phone); if (fone && !fone.startsWith('55')) fone='55'+fone;
+          const msg = 'Olá, '+pessoa.name+'! 🔔 Lembrete do Carrinho de Publicação: '+textoDesignacao(d,'amanhã');
+          const botao = fone
+            ? '<a href="https://wa.me/'+fone+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">💬 Enviar no WhatsApp</a>'
+            : '<span class="text-[11px] text-rose-600 font-bold">Sem WhatsApp cadastrado</span>';
+          return '<div class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex justify-between items-center gap-3 text-xs"><div><b>'+escapeHtml(pessoa.name)+'</b><span class="block text-slate-600">'+fmtDataBR(d.inicio)+' · '+fmtHoraDesignacao(d)+' · '+escapeHtml(d.location)+' · com '+escapeHtml(d.partners.join(', ')||'parceiro a definir')+'</span></div>'+botao+'</div>';
+        }).join('');
+      }
+      document.getElementById('avisos-amanha-modal').classList.remove('hidden');
     }
 
     /* ===== Minha disponibilidade: indisponível + férias -> administrador (disponibilidade-v1) ===== */
