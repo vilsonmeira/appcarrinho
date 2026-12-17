@@ -21,8 +21,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- html2pdf.js for PDF Generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- PDF gerado pelo próprio app, sem biblioteca externa (pdf-sem-cdn-v1) -->
   <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   
@@ -4087,38 +4086,202 @@
     window.addEventListener('beforeprint', function () {
       if (!INDIVIDUAL_MODE) buildA4Sheet();
     });
+    /* ===== PDF sem biblioteca externa (pdf-sem-cdn-v1) =====
+       Antes o PDF dependia da biblioteca html2pdf carregada de um CDN;
+       se ela não carregasse no celular (internet lenta/bloqueada ou cache
+       do app instalado), o botão só mostrava erro. Agora o próprio app
+       desenha a folha A4 em um canvas e monta o arquivo PDF, sem rede. */
+    function pdfTruncar(ctx, texto, larguraMax) {
+      texto = String(texto == null ? '' : texto);
+      if (ctx.measureText(texto).width <= larguraMax) return texto;
+      while (texto.length > 1 && ctx.measureText(texto + '…').width > larguraMax) texto = texto.slice(0, -1);
+      return texto + '…';
+    }
+    function pdfRetangulo(ctx, x, y, w, h, r, fundo, borda) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fundo) { ctx.fillStyle = fundo; ctx.fill(); }
+      if (borda) { ctx.strokeStyle = borda; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+    // Desenha a folha A4 paisagem (2970 x 2100 = 10 px por mm).
+    function desenharFolhaA4(ctx, W, H) {
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const firstWeekday = new Date(currentYear, currentMonth, 1).getDay();
+      const weeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+      const monthTitle = new Date(currentYear, currentMonth, 1)
+        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      const weekdayNames = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+      const meta = {
+        M1: { time:'07h–09h', place:'PRAÇA', fundo:'#eff6ff', borda:'#93c5fd' },
+        M2: { time:'09h–11h', place:'DROGASIL / JAPONÊS', fundo:'#fffbeb', borda:'#fcd34d' },
+        T1: { time:'16h–18h', place:'REAL MIX / PRÉDIOS', fundo:'#ecfdf5', borda:'#86efac' }
+      };
+      const fonte = 'Arial, Helvetica, sans-serif';
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      ctx.textBaseline = 'middle';
+      // Cabeçalho
+      ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left';
+      ctx.font = '900 62px ' + fonte;
+      ctx.fillText('Programação do Carrinho', 45, 58);
+      ctx.fillStyle = '#475569'; ctx.font = '700 36px ' + fonte;
+      ctx.fillText(monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1), 45, 112);
+      pdfRetangulo(ctx, W - 395, 32, 350, 62, 31, '#164e63', null);
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '900 32px ' + fonte;
+      ctx.fillText('A4 · 1 PÁGINA', W - 220, 64);
+      ctx.fillStyle = '#164e63'; ctx.fillRect(45, 142, W - 90, 5);
+      // Dias da semana
+      const margem = 45, gap = 10;
+      const colW = (W - margem * 2 - gap * 6) / 7;
+      const topoSemana = 160, altSemana = 52;
+      weekdayNames.forEach((nome, i) => {
+        const x = margem + i * (colW + gap);
+        pdfRetangulo(ctx, x, topoSemana, colW, altSemana, 12, i === 0 ? '#991b1b' : i === 6 ? '#a16207' : '#164e63', null);
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '900 30px ' + fonte;
+        ctx.fillText(nome, x + colW / 2, topoSemana + altSemana / 2 + 1);
+      });
+      // Grade do mês
+      const topoGrade = topoSemana + altSemana + 12;
+      const rodape = 62;
+      const altGrade = H - topoGrade - rodape - 18;
+      const linH = (altGrade - gap * (weeks - 1)) / weeks;
+      const nomeFonte = weeks >= 6 ? 27 : 31;
+      for (let celula = 0; celula < weeks * 7; celula++) {
+        const col = celula % 7, lin = Math.floor(celula / 7);
+        const x = margem + col * (colW + gap), y = topoGrade + lin * (linH + gap);
+        const dia = celula - firstWeekday + 1;
+        if (dia < 1 || dia > daysInMonth) {
+          pdfRetangulo(ctx, x, y, colW, linH, 14, '#f8fafc', '#e2e8f0');
+          continue;
+        }
+        const date = new Date(currentYear, currentMonth, dia);
+        const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
+        const holiday = isHoliday(date);
+        const fundoDia = holiday ? '#fdf2f8' : date.getDay() === 0 ? '#fff1f2' : date.getDay() === 6 ? '#fffbeb' : '#ffffff';
+        pdfRetangulo(ctx, x, y, colW, linH, 14, fundoDia, holiday ? '#f9a8d4' : '#cbd5e1');
+        ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.font = '900 30px ' + fonte;
+        ctx.fillText('DIA ' + dia, x + 14, y + 26);
+        if (holiday) {
+          ctx.textAlign = 'right'; ctx.fillStyle = '#9d174d'; ctx.font = '900 21px ' + fonte;
+          ctx.fillText('FERIADO', x + colW - 12, y + 26);
+        }
+        const altTurno = (linH - 48 - 16) / 3;
+        SHIFTS.forEach((shift, idx) => {
+          const m = meta[shift.id];
+          const ty = y + 48 + idx * (altTurno + 8);
+          const bloqueado = shift.id === 'T1' && isAfternoonBlocked(date);
+          pdfRetangulo(ctx, x + 10, ty, colW - 20, altTurno, 10,
+            bloqueado ? '#f1f5f9' : m.fundo, bloqueado ? '#cbd5e1' : m.borda);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = '900 24px ' + fonte;
+          ctx.fillText(m.time, x + 20, ty + 22);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#475569'; ctx.font = '900 20px ' + fonte;
+          ctx.fillText(pdfTruncar(ctx, bloqueado ? 'SEM PROGRAMAÇÃO' : m.place, colW - 190), x + colW - 20, ty + 22);
+          ctx.textAlign = 'left';
+          if (bloqueado) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = 'italic 700 24px ' + fonte;
+            ctx.fillText('Sem programação', x + 20, ty + altTurno / 2 + 18);
+          } else {
+            const assigned = (scheduleData[dateStr] && scheduleData[dateStr][shift.id]) || [];
+            [pdfPersonName(assigned[0]), pdfPersonName(assigned[1])].forEach((nome, ni) => {
+              const ny = ty + 58 + ni * (nomeFonte + 8);
+              if (nome) {
+                ctx.fillStyle = '#0f172a'; ctx.font = '800 ' + nomeFonte + 'px ' + fonte;
+                ctx.fillText(pdfTruncar(ctx, nome.toUpperCase(), colW - 42), x + 20, ny);
+              } else {
+                ctx.fillStyle = '#b45309'; ctx.font = 'italic 800 23px ' + fonte;
+                ctx.fillText(pdfTruncar(ctx, '⚠ SEM NINGUÉM — MANUAL', colW - 42), x + 20, ny);
+              }
+            });
+          }
+        });
+      }
+      // Legenda
+      const ly = H - rodape + 8;
+      const itens = [['#eff6ff', '07h–09h · PRAÇA'], ['#fffbeb', '09h–11h · DROGASIL / JAPONÊS'],
+                     ['#ecfdf5', '16h–18h · REAL MIX / PRÉDIOS'], ['#fdf2f8', 'FERIADO / SEM TARDE']];
+      ctx.font = '800 27px ' + fonte;
+      const larguras = itens.map(it => 42 + ctx.measureText(it[1]).width);
+      let lx = (W - (larguras.reduce((a, b) => a + b, 0) + 60 * 3)) / 2;
+      itens.forEach((it, i) => {
+        pdfRetangulo(ctx, lx, ly - 15, 30, 30, 6, it[0], '#94a3b8');
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'left';
+        ctx.fillText(it[1], lx + 42, ly + 1);
+        lx += larguras[i] + 60;
+      });
+    }
+    // Monta um PDF de 1 página A4 paisagem com a imagem JPEG da folha.
+    function montarPdfComJpeg(jpegBytes, imgW, imgH) {
+      const enc = new TextEncoder();
+      const partes = []; let tamanho = 0;
+      const empurrar = (dado) => {
+        const bytes = typeof dado === 'string' ? enc.encode(dado) : dado;
+        partes.push(bytes); tamanho += bytes.length;
+      };
+      const offsets = [];
+      empurrar('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      const objeto = (num, conteudo) => {
+        offsets[num] = tamanho;
+        empurrar(num + ' 0 obj\n');
+        if (typeof conteudo === 'function') conteudo(); else empurrar(conteudo);
+        empurrar('\nendobj\n');
+      };
+      objeto(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      objeto(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      objeto(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] ' +
+                '/Resources << /XObject << /Folha 4 0 R >> >> /Contents 5 0 R >>');
+      objeto(4, () => {
+        empurrar('<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH +
+                 ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+                 jpegBytes.length + ' >>\nstream\n');
+        empurrar(jpegBytes);
+        empurrar('\nendstream');
+      });
+      const desenho = 'q 841.89 0 0 595.28 0 0 cm /Folha Do Q';
+      objeto(5, '<< /Length ' + desenho.length + ' >>\nstream\n' + desenho + '\nendstream');
+      const inicioXref = tamanho;
+      let xref = 'xref\n0 6\n0000000000 65535 f \n';
+      for (let i = 1; i <= 5; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      empurrar(xref + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + inicioXref + '\n%%EOF');
+      const pdf = new Uint8Array(tamanho);
+      let pos = 0;
+      partes.forEach(parte => { pdf.set(parte, pos); pos += parte.length; });
+      return pdf;
+    }
     async function exportPDF() {
       const buttons = document.querySelectorAll('button[onclick="exportPDF()"]');
       const originalLabels = Array.from(buttons).map(btn => btn.innerHTML);
-      let sheet = null;
       try {
-        if (typeof html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
-          throw new Error('Biblioteca de PDF ainda não carregou. Verifique a internet e tente novamente.');
-        }
-        sheet = buildA4Sheet();
-        if (!sheet) throw new Error('Folha A4 não encontrada.');
         buttons.forEach(btn => { btn.disabled = true; btn.innerHTML = 'Gerando PDF…'; });
-        sheet.classList.add('pdf-capturing');
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        const canvas = await html2canvas(sheet, {
-          scale: 2.5, useCORS: true, backgroundColor: '#ffffff',
-          width: sheet.offsetWidth, height: sheet.offsetHeight,
-          windowWidth: Math.max(1400, sheet.offsetWidth + 80)
-        });
+        const canvas = document.createElement('canvas');
+        canvas.width = 2970; canvas.height = 2100;
+        desenharFolhaA4(canvas.getContext('2d'), canvas.width, canvas.height);
+        const jpegBlob = await new Promise((resolve, reject) =>
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Não foi possível montar a imagem da folha.')), 'image/jpeg', 0.92));
+        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+        const pdfBytes = montarPdfComJpeg(jpegBytes, canvas.width, canvas.height);
         const monthTitle = new Date(currentYear, currentMonth, 1)
           .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
         const fileMonth = monthTitle.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
-        // Uma única página, ocupando a folha A4 inteira (297 x 210 mm).
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 297, 210);
-        pdf.save(`Programacao_Carrinho_${fileMonth}_A4.pdf`);
+        const url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Programacao_Carrinho_' + fileMonth + '_A4.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       } catch (error) {
         console.error(error);
-        alert('Não foi possível gerar o PDF agora. ' + (error && error.message ? error.message : 'Tente novamente.'));
+        if (confirm('Não foi possível gerar o PDF agora. Quer abrir a impressão para salvar como PDF pelo navegador?')) {
+          buildA4Sheet();
+          window.print();
+        }
       } finally {
-        if (sheet) sheet.classList.remove('pdf-capturing');
         buttons.forEach((btn, index) => { btn.disabled = false; btn.innerHTML = originalLabels[index]; });
       }
     }
