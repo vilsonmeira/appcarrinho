@@ -525,23 +525,25 @@
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <h2 class="text-lg font-bold text-slate-800">Área Exclusiva do Integrante</h2>
-          <p class="text-xs text-slate-500">Selecione seu nome e use como senha o número do seu celular cadastrado</p>
+          <p class="text-xs text-slate-500">Selecione seu nome e entre com sua senha própria, sua digital cadastrada ou, no primeiro acesso, o número do seu celular cadastrado</p>
         </div>
 
         <form onsubmit="handlePortalLogin(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Selecione seu Nome</label>
-            <select id="portal-user-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></select>
+            <select id="portal-user-select" onchange="atualizarStatusBiometriaLogin()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
-            <input type="password" id="portal-password-input" required placeholder="Digite o número do seu celular" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+            <input type="password" id="portal-password-input" required placeholder="Sua senha (no 1º acesso: seu celular cadastrado)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
           </div>
           <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2"></div>
           <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl transition shadow-sm">
             Entrar no Portal
           </button>
         </form>
+        <button type="button" id="btn-entrar-digital" data-version="senha-digital-v1" onclick="entrarComDigital()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl transition shadow-sm">👆 Entrar com a digital cadastrada neste aparelho</button>
+        <p id="biometria-login-status" class="text-[11px] text-slate-500 text-center">A digital vale só no aparelho onde foi cadastrada, depois de entrar com a senha e tocar em “Minha senha”. Nem todo celular/navegador suporta; a senha continua valendo.</p>
         <div class="border-t border-slate-100 pt-3 space-y-2">
           <button type="button" onclick="entrarComoTeste()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs rounded-xl transition shadow-sm">
             Entrar como teste (7 dias grátis)
@@ -554,15 +556,23 @@
         </div>
         <div id="password-recovery-panel" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
           <h3 class="text-sm font-bold text-slate-800">Recuperar acesso</h3>
-          <p class="text-xs text-slate-600">Sua senha é o <strong>número do seu celular cadastrado</strong> (com DDD). Se trocou de número ou não consegue entrar, peça ajuda ao administrador no WhatsApp. Você também pode usar a pergunta secreta abaixo.</p>
-          <a href="https://wa.me/5511910592208?text=Ol%C3%A1%21%20Esqueci%20minha%20senha%20do%20Carrinho%20de%20Publica%C3%A7%C3%A3o.%20Pode%20me%20ajudar%20a%20redefinir%2C%20por%20favor%3F" target="_blank" rel="noopener" class="block text-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">💬 Pedir ajuda no WhatsApp</a>
+          <p class="text-xs text-slate-600">Escolha como recuperar: receba uma <strong>senha temporária no WhatsApp cadastrado</strong> (vale 30 minutos e obriga a criar uma senha nova de 8 caracteres), peça ajuda ao administrador ou use a pergunta secreta. No primeiro acesso, a senha inicial é o seu celular cadastrado — troque assim que entrar.</p>
+          <button type="button" onclick="gerarSenhaTemporariaWhatsApp()" class="w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">📲 Gerar senha temporária para o meu WhatsApp</button>
+          <div id="temp-password-wa-wrap" class="hidden space-y-1">
+            <a id="temp-password-wa-link" href="#" target="_blank" rel="noopener" class="block text-center rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Abrir WhatsApp com a senha temporária</a>
+            <p id="temp-password-wa-info" class="text-[11px] text-slate-600"></p>
+          </div>
+          <p class="text-[11px] text-slate-500">O envio não é 100% automático: o WhatsApp abre com a mensagem pronta e é preciso tocar em enviar. Envio automático exigiria a API oficial do WhatsApp Business. Faça isso no seu aparelho ou peça ao administrador, e não compartilhe a senha temporária.</p>
+          <a href="https://wa.me/5511910592208?text=Ol%C3%A1%21%20Esqueci%20minha%20senha%20do%20Carrinho%20de%20Publica%C3%A7%C3%A3o.%20Pode%20me%20ajudar%20a%20redefinir%2C%20por%20favor%3F" target="_blank" rel="noopener" class="block text-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">💬 Pedir ajuda ao administrador no WhatsApp</a>
           <button type="button" onclick="loadSecretQuestion()" class="w-full rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white">Mostrar pergunta secreta</button>
           <div id="recovery-question-wrap" class="hidden space-y-2">
             <p id="recovery-question-text" class="text-xs font-bold text-slate-800"></p>
             <label class="block text-xs font-semibold text-slate-700">Resposta secreta</label>
             <input id="recovery-secret-answer" type="password" autocomplete="off" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Digite a resposta">
             <label class="block text-xs font-semibold text-slate-700">Nova senha</label>
-            <input id="recovery-new-password" type="password" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Digite a nova senha">
+            <input id="recovery-new-password" type="password" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Nova senha (mínimo 8 caracteres)">
+            <label class="block text-xs font-semibold text-slate-700">Confirmar nova senha</label>
+            <input id="recovery-new-password-confirm" type="password" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Repita a nova senha">
             <button type="button" onclick="resetPasswordWithSecret()" class="w-full rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white">Redefinir senha</button>
           </div>
           <button type="button" onclick="hidePasswordRecovery()" class="text-xs text-slate-600 underline">Cancelar</button>
@@ -666,12 +676,36 @@
             <button id="btn-ver-escala-completa" data-version="somente-leitura-v1" onclick="verEscalaCompleta()" class="px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm flex items-center gap-2">
               <i class="fa-solid fa-calendar-days"></i> Ver escala completa
             </button>
+            <button onclick="toggleMinhaSenha()" data-version="senha-digital-v1" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">🔐 Minha senha</button>
             <button onclick="shareMyOwnScheduleWhatsApp()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-sm"></i> Minha Escala no WhatsApp
             </button>
             <button onclick="handlePortalLogout()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">
               <i class="fa-solid fa-right-from-bracket"></i> Sair
             </button>
+          </div>
+        </div>
+
+
+        <div id="minha-senha-panel" data-version="senha-digital-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-indigo-200 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm">🔐 Minha senha e digital</h3>
+          <p id="minha-senha-aviso" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold px-3 py-2"></p>
+          <p class="text-xs text-slate-500">Crie sua senha própria com <strong>no mínimo 8 caracteres</strong>. Ela fica guardada só como código protegido (hash com sal) neste aparelho — nunca em texto puro. Como este aplicativo ainda salva os dados no aparelho, a senha nova vale neste celular/navegador; em outro aparelho, entre com a senha inicial e crie a sua lá também.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Senha atual ou temporária</label><input id="minha-senha-atual" type="password" autocomplete="current-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Senha atual"></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nova senha (8+ caracteres)</label><input id="minha-senha-nova" type="password" autocomplete="new-password" oninput="updatePasswordStrength('minha-senha-nova','minha-senha-forca-barra','minha-senha-forca-texto')" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Nova senha"></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar nova senha</label><input id="minha-senha-confirm" type="password" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Repita a nova senha"></div>
+          </div>
+          <div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div id="minha-senha-forca-barra" class="h-full bg-rose-500 transition-all" style="width:0%"></div></div><span id="minha-senha-forca-texto" class="text-[11px] font-bold text-slate-600">Força da senha</span></div>
+          <button type="button" onclick="changeMyPassword()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Salvar minha nova senha</button>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <h4 class="text-xs font-bold text-slate-700">👆 Digital / biometria neste aparelho</h4>
+            <p id="biometria-status" class="text-[11px] text-slate-500">Verificando suporte à digital…</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="cadastrarDigital()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Cadastrar minha digital neste aparelho</button>
+              <button type="button" onclick="removerDigital()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Remover digital deste aparelho</button>
+            </div>
+            <p class="text-[11px] text-slate-500">A digital é confirmada pelo próprio celular (WebAuthn) e vale só neste aparelho/navegador. Nem todo aparelho suporta; a senha continua como alternativa.</p>
           </div>
         </div>
 
@@ -844,10 +878,11 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
             <div class="flex gap-1.5">
-              <input type="password" autocomplete="new-password" id="person-password" required value="1234" class="min-w-0 flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="Senha do portal">
+              <input type="password" autocomplete="new-password" id="person-password" class="min-w-0 flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="Deixe em branco para manter">
               <button type="button" onclick="togglePersonPassword()" title="Mostrar ou ocultar senha" class="px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">👁️</button>
             </div>
-            <button type="button" onclick="usePhoneAsPassword()" class="mt-1.5 text-[11px] font-bold text-brand-700 underline">Usar o celular cadastrado como senha</button>
+            <p id="person-password-status" class="text-[10px] text-slate-500 mt-1">Senha inicial: celular cadastrado. O integrante cria a própria senha (8+ caracteres) em “Minha senha”.</p>
+            <button type="button" onclick="usePhoneAsPassword()" class="mt-1.5 text-[11px] font-bold text-brand-700 underline">Resetar para a senha inicial (celular cadastrado)</button>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nível de Acesso / Perfil</label>
@@ -871,7 +906,7 @@
             <option value="Qual foi a primeira escola em que estudou?">Qual foi a primeira escola em que estudou?</option>
           </select>
           <label class="block text-xs font-semibold text-slate-700">Resposta secreta</label>
-          <input type="password" id="person-secret-answer" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Cadastre uma resposta">
+          <input type="password" id="person-secret-answer" autocomplete="new-password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" placeholder="Deixe em branco para manter a atual">
           <p class="text-[11px] text-amber-800">A resposta é usada para redefinir a senha. Evite respostas fáceis de adivinhar.</p>
         </div>
 
@@ -1128,50 +1163,50 @@
 
     // COMPLETE LIST OF 44 PEOPLE (GENERAL AVAILABILITY MODE)
     const INITIAL_PEOPLE = [
-      { id: '1', sex: 'M', spouseId: '', name: 'LUCAS', phone: '+55(11)99331-4400', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511993314400', role: 'MEMBER' },
-      { id: '2', sex: 'M', spouseId: '', name: 'SIDNEY', phone: '+55(11)99306-9153', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511993069153', role: 'ASSISTANT' },
-      { id: '3', sex: 'M', spouseId: '', name: 'AMÉRICO', phone: '+55(11)96650-8440', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511966508440', role: 'MEMBER' },
-      { id: '4', sex: 'M', spouseId: '', name: 'CARLOS ALMIR', phone: '+55(13)98154-5672', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5513981545672' },
-      { id: '5', sex: 'M', spouseId: '', name: 'ELI', phone: '+55(11)94138-2424', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511941382424' },
-      { id: '6', sex: 'M', spouseId: '', name: 'FABIO LIMEIRA', phone: '+55(11)94715-4977', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511947154977' },
-      { id: '7', sex: 'M', spouseId: '', name: 'JOSÉ APARECIDO', phone: '+55(11)98169-3509', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511981693509' },
-      { id: '8', sex: 'M', spouseId: '', name: 'JOSÉ MANOEL', phone: '+55(11)96055-3568', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511960553568' },
-      { id: '9', sex: 'M', spouseId: '', name: 'ONOFRE', phone: '+55(11)96731-5603', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511967315603' },
-      { id: '10', sex: 'M', spouseId: '', name: 'RODRIGO', phone: '+55(11)95449-5467', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511954495467' },
-      { id: '11', sex: 'M', spouseId: '', name: 'RONE', phone: '+55(11)95095-0945', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511950950945' },
-      { id: '12', sex: 'M', spouseId: '', name: 'VALMIR', phone: '+55(11)96365-5889', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511963655889' },
-      { id: '13', sex: 'M', spouseId: '', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511910592208', role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
-      { id: '14', sex: 'M', spouseId: '', name: 'MARCOS', phone: '+55(11)97777-1111', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511977771111' },
-      { id: '15', sex: 'M', spouseId: '', name: 'PAULO', phone: '+55(11)98888-2222', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511988882222' },
-      { id: '16', sex: 'F', spouseId: '', name: 'ADRIANA LIM.', phone: '+55(11)96357-7712', maxMonthly: 2, family: 'LIMA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511963577712' },
-      { id: '17', sex: 'F', spouseId: '', name: 'ANGÉLICA', phone: '+55(11)95275-9155', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511952759155' },
-      { id: '18', sex: 'F', spouseId: '', name: 'DALVA ROD.', phone: '+55(11)94310-4086', maxMonthly: 2, family: 'RODRIGUES', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511943104086' },
-      { id: '19', sex: 'F', spouseId: '', name: 'EDNA LANDRA', phone: '+55(11)98089-5938', maxMonthly: 2, family: 'LANDRA', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511980895938' },
-      { id: '20', sex: 'F', spouseId: '', name: 'ELENICE', phone: '+55(11)98479-7647', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511984797647' },
-      { id: '21', sex: 'F', spouseId: '', name: 'ELIETE', phone: '+55(11)94991-6706', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511949916706' },
-      { id: '22', sex: 'F', spouseId: '', name: 'FABIANA', phone: '+55(11)98620-8859', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511986208859' },
-      { id: '23', sex: 'F', spouseId: '', name: 'GRACINA', phone: '+55(11)98717-1153', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511987171153' },
-      { id: '24', sex: 'F', spouseId: '', name: 'IDALINA', phone: '+55(11)96161-8813', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511961618813' },
-      { id: '25', sex: 'F', spouseId: '', name: 'ISABEL MARIA', phone: '+55(11)96121-5514', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511961215514' },
-      { id: '26', sex: 'F', spouseId: '', name: 'ISABEL BORGES', phone: '+55(11)98218-3376', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511982183376' },
-      { id: '27', sex: 'F', spouseId: '', name: 'JOANA', phone: '+55(11)98207-9853', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511982079853' },
-      { id: '28', sex: 'F', spouseId: '', name: 'JUDITH', phone: '+55(71)98637-8915', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5571986378915' },
-      { id: '29', sex: 'F', spouseId: '', name: 'LANE', phone: '+55(11)94926-0933', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511949260933' },
-      { id: '30', sex: 'F', spouseId: '', name: 'LIDI', phone: '+55(11)97189-0718', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511971890718' },
-      { id: '31', sex: 'F', spouseId: '', name: 'MÁRCIA', phone: '+55(11)95427-0084', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511954270084' },
-      { id: '32', sex: 'F', spouseId: '', name: 'MARIA DA PAZ', phone: '+55(11)98198-1836', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], password: '5511981981836' },
-      { id: '33', sex: 'F', spouseId: '', name: 'MARIA DO CARMO', phone: '+55(11)97879-8708', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511978798708' },
-      { id: '34', sex: 'F', spouseId: '', name: 'MARIANA', phone: '+55(11)94681-0895', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511946810895' },
-      { id: '35', sex: 'F', spouseId: '', name: 'MARINEUZA', phone: '+55(11)92004-1699', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511920041699' },
-      { id: '36', sex: 'F', spouseId: '', name: 'MONIQUE', phone: '+55(11)94804-6826', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511948046826' },
-      { id: '37', sex: 'F', spouseId: '', name: 'NEIDE', phone: '+55(11)98079-9238', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511980799238' },
-      { id: '38', sex: 'F', spouseId: '', name: 'NOEMI', phone: '+55(11)98180-2688', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511981802688' },
-      { id: '39', sex: 'F', spouseId: '', name: 'ROSEMEIRE', phone: '+55(11)98601-2118', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511986012118' },
-      { id: '40', sex: 'F', spouseId: '', name: 'SUZANA', phone: '+55(11)95948-9715', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511959489715' },
-      { id: '41', sex: 'F', spouseId: '', name: 'TEREZA', phone: '+55(11)98489-3455', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511984893455' },
-      { id: '42', sex: 'F', spouseId: '', name: 'VANUSA', phone: '+55(11)98552-1434', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511985521434' },
-      { id: '43', sex: 'F', spouseId: '', name: 'CARLA', phone: '+55(11)91111-3333', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511911113333' },
-      { id: '44', sex: 'F', spouseId: '', name: 'BEATRIZ', phone: '+55(11)92222-4444', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], password: '5511922224444' }
+      { id: '1', sex: 'M', spouseId: '', name: 'LUCAS', phone: '+55(11)99331-4400', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], role: 'MEMBER' },
+      { id: '2', sex: 'M', spouseId: '', name: 'SIDNEY', phone: '+55(11)99306-9153', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], role: 'ASSISTANT' },
+      { id: '3', sex: 'M', spouseId: '', name: 'AMÉRICO', phone: '+55(11)96650-8440', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS], role: 'MEMBER' },
+      { id: '4', sex: 'M', spouseId: '', name: 'CARLOS ALMIR', phone: '+55(13)98154-5672', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '5', sex: 'M', spouseId: '', name: 'ELI', phone: '+55(11)94138-2424', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '6', sex: 'M', spouseId: '', name: 'FABIO LIMEIRA', phone: '+55(11)94715-4977', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '7', sex: 'M', spouseId: '', name: 'JOSÉ APARECIDO', phone: '+55(11)98169-3509', maxMonthly: 3, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS] },
+      { id: '8', sex: 'M', spouseId: '', name: 'JOSÉ MANOEL', phone: '+55(11)96055-3568', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '9', sex: 'M', spouseId: '', name: 'ONOFRE', phone: '+55(11)96731-5603', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '10', sex: 'M', spouseId: '', name: 'RODRIGO', phone: '+55(11)95449-5467', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '11', sex: 'M', spouseId: '', name: 'RONE', phone: '+55(11)95095-0945', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '12', sex: 'M', spouseId: '', name: 'VALMIR', phone: '+55(11)96365-5889', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '13', sex: 'M', spouseId: '', name: 'VILSON', phone: '+55(11)91059-2208', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS], role: 'ADMIN', secretQuestion: '', secretAnswer: '' },
+      { id: '14', sex: 'M', spouseId: '', name: 'MARCOS', phone: '+55(11)97777-1111', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '15', sex: 'M', spouseId: '', name: 'PAULO', phone: '+55(11)98888-2222', maxMonthly: 3, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '16', sex: 'F', spouseId: '', name: 'ADRIANA LIM.', phone: '+55(11)96357-7712', maxMonthly: 2, family: 'LIMA', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '17', sex: 'F', spouseId: '', name: 'ANGÉLICA', phone: '+55(11)95275-9155', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '18', sex: 'F', spouseId: '', name: 'DALVA ROD.', phone: '+55(11)94310-4086', maxMonthly: 2, family: 'RODRIGUES', needsSeats: true, allowedDays: [...DEFAULT_DAYS] },
+      { id: '19', sex: 'F', spouseId: '', name: 'EDNA LANDRA', phone: '+55(11)98089-5938', maxMonthly: 2, family: 'LANDRA', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '20', sex: 'F', spouseId: '', name: 'ELENICE', phone: '+55(11)98479-7647', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '21', sex: 'F', spouseId: '', name: 'ELIETE', phone: '+55(11)94991-6706', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '22', sex: 'F', spouseId: '', name: 'FABIANA', phone: '+55(11)98620-8859', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '23', sex: 'F', spouseId: '', name: 'GRACINA', phone: '+55(11)98717-1153', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '24', sex: 'F', spouseId: '', name: 'IDALINA', phone: '+55(11)96161-8813', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS] },
+      { id: '25', sex: 'F', spouseId: '', name: 'ISABEL MARIA', phone: '+55(11)96121-5514', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '26', sex: 'F', spouseId: '', name: 'ISABEL BORGES', phone: '+55(11)98218-3376', maxMonthly: 2, family: 'BORGES', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '27', sex: 'F', spouseId: '', name: 'JOANA', phone: '+55(11)98207-9853', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '28', sex: 'F', spouseId: '', name: 'JUDITH', phone: '+55(71)98637-8915', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '29', sex: 'F', spouseId: '', name: 'LANE', phone: '+55(11)94926-0933', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '30', sex: 'F', spouseId: '', name: 'LIDI', phone: '+55(11)97189-0718', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '31', sex: 'F', spouseId: '', name: 'MÁRCIA', phone: '+55(11)95427-0084', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '32', sex: 'F', spouseId: '', name: 'MARIA DA PAZ', phone: '+55(11)98198-1836', maxMonthly: 2, family: '', needsSeats: true, allowedDays: [...DEFAULT_DAYS] },
+      { id: '33', sex: 'F', spouseId: '', name: 'MARIA DO CARMO', phone: '+55(11)97879-8708', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '34', sex: 'F', spouseId: '', name: 'MARIANA', phone: '+55(11)94681-0895', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '35', sex: 'F', spouseId: '', name: 'MARINEUZA', phone: '+55(11)92004-1699', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '36', sex: 'F', spouseId: '', name: 'MONIQUE', phone: '+55(11)94804-6826', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '37', sex: 'F', spouseId: '', name: 'NEIDE', phone: '+55(11)98079-9238', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '38', sex: 'F', spouseId: '', name: 'NOEMI', phone: '+55(11)98180-2688', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '39', sex: 'F', spouseId: '', name: 'ROSEMEIRE', phone: '+55(11)98601-2118', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '40', sex: 'F', spouseId: '', name: 'SUZANA', phone: '+55(11)95948-9715', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '41', sex: 'F', spouseId: '', name: 'TEREZA', phone: '+55(11)98489-3455', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '42', sex: 'F', spouseId: '', name: 'VANUSA', phone: '+55(11)98552-1434', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '43', sex: 'F', spouseId: '', name: 'CARLA', phone: '+55(11)91111-3333', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] },
+      { id: '44', sex: 'F', spouseId: '', name: 'BEATRIZ', phone: '+55(11)92222-4444', maxMonthly: 2, family: '', needsSeats: false, allowedDays: [...DEFAULT_DAYS] }
     ];
 
     // SHIFTS CONFIGURATION (07-09 AM, 09-11 AM, 16-18 PM)
@@ -1224,14 +1259,11 @@
       const vilsonAdmin = people.find(person => String(person.name || '').trim().toUpperCase() === 'VILSON');
       if (vilsonAdmin) {
         vilsonAdmin.role = 'ADMIN';
-        vilsonAdmin.password = '11910592208';
-        vilsonAdmin.secretQuestion = vilsonAdmin.secretQuestion || '';
-        vilsonAdmin.secretAnswer = vilsonAdmin.secretAnswer || '';
+        delete vilsonAdmin.password;
       }
       people.forEach(person => {
         if (String(person.name || '').trim().toUpperCase() === 'LUCAS') person.role = 'MEMBER';
-        const digits = String(person.phone || '').replace(/\D/g, '');
-        if (digits) person.password = digits;
+        delete person.password; // senha inicial é o celular cadastrado; nada em texto puro
       });
       localStorage.setItem('escalapro_phone_password_v4', '1');
       localStorage.setItem('escalapro_people', JSON.stringify(people));
@@ -1255,7 +1287,7 @@
         if(Array.isArray(payload.p)&&payload.p.length){
           const names=Object.fromEntries(payload.p.map(x=>[x.id,x.name]));
           people.forEach(x=>{if(names[x.id])x.name=names[x.id]});
-          payload.p.forEach(x=>{if(!people.find(y=>y.id===x.id))people.push({id:x.id,name:x.name,phone:'',maxMonthly:3,family:'',needsSeats:false,allowedDays:[...DEFAULT_DAYS],password:'',role:'MEMBER'})});
+          payload.p.forEach(x=>{if(!people.find(y=>y.id===x.id))people.push({id:x.id,name:x.name,phone:'',maxMonthly:3,family:'',needsSeats:false,allowedDays:[...DEFAULT_DAYS],role:'MEMBER'})});
         }
       }catch(e){}
     }
@@ -1309,9 +1341,13 @@
         document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
         document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
         renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();applyRolePermissions();
-        switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
+        if(sessionPerson.mustChangePassword){ loginAuthKind='must-change-session'; switchTab('portal'); toggleMinhaSenha(true); }
+        else switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
       }else switchTab('portal');
       atualizarStatusTesteLogin();
+      atualizarStatusBiometriaLogin();
+      migrateLegacyAuthData().then(()=>{ refreshMinhaSenhaPanel(); atualizarStatusBiometriaLogin(); }).catch(e=>console.error(e));
+      if(loggedPerson) refreshMinhaSenhaPanel();
 
     };
 
@@ -1574,7 +1610,7 @@
 
     function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function togglePersonPassword(){const el=document.getElementById('person-password');if(el)el.type=el.type==='password'?'text':'password';}
-    function usePhoneAsPassword(){const digits=String(document.getElementById('person-phone')?.value||'').replace(/\D/g,'');if(!digits){alert('Informe primeiro o telefone / WhatsApp.');return;}document.getElementById('person-password').value=digits;alert('Senha preenchida com o número do celular cadastrado. Toque em Salvar Integrante para confirmar.');}
+    function usePhoneAsPassword(){const input=document.getElementById('person-password');input.value='';input.dataset.resetInitial='1';const st=document.getElementById('person-password-status');if(st)st.textContent='Ao salvar, a senha volta a ser a inicial (celular cadastrado) e a senha própria/temporária é apagada.';alert('Reset marcado. Toque em Salvar Integrante para voltar à senha inicial (celular cadastrado).');}
     const FAMILY_RELATIONS={filho:'Filho(a) de',pai:'Pai de',mae:'Mãe de',irmao:'Irmão(ã) de',conjuge:'Cônjuge de',outro:'Familiar de'};
     function reciprocalRelation(relation, otherPerson){
       if(relation==='filho')return otherPerson&&otherPerson.sex==='F'?'mae':'pai';
@@ -2003,11 +2039,12 @@
           document.getElementById('person-name').value = p.name || '';
           document.getElementById('person-phone').value = p.phone || '';
           document.getElementById('person-max-limit').value = p.maxMonthly ?? 3;
-          document.getElementById('person-password').value = p.password || '1234';
+          const pwInput=document.getElementById('person-password');pwInput.value='';pwInput.dataset.resetInitial='';
+          document.getElementById('person-password-status').textContent=p.passwordHash?'Este integrante já criou a própria senha (guardada protegida). Deixe em branco para manter, digite uma nova de 8+ caracteres para trocar, ou resete para a inicial.':'Ainda usa a senha inicial (celular cadastrado). Ele pode criar a própria em “Minha senha”.';
           const secretQuestionSelect=document.getElementById('person-secret-question');
           if(p.secretQuestion&&![...secretQuestionSelect.options].some(o=>o.value===p.secretQuestion)){const opt=document.createElement('option');opt.value=p.secretQuestion;opt.textContent=p.secretQuestion;secretQuestionSelect.appendChild(opt);}
           secretQuestionSelect.value = p.secretQuestion || '';
-          document.getElementById('person-secret-answer').value = p.secretAnswer || '';
+          document.getElementById('person-secret-answer').value = '';
           document.getElementById('person-active').value = p.active===false ? 'inactive' : 'active';
           document.getElementById('person-password').type='password';
           document.getElementById('person-role').value = p.role || 'MEMBER';
@@ -2053,7 +2090,9 @@
         document.getElementById('person-max-limit').value = '3';
         document.getElementById('person-active').value = 'active';
         document.getElementById('person-password').type='password';
-        document.getElementById('person-password').value = '1234';
+        document.getElementById('person-password').value = '';
+        document.getElementById('person-password').dataset.resetInitial='';
+        document.getElementById('person-password-status').textContent='Integrante novo entra com a senha inicial (celular cadastrado) e cria a própria senha de 8+ caracteres em “Minha senha”.';
         document.getElementById('person-secret-question').value = '';
         document.getElementById('person-secret-answer').value = '';
         document.getElementById('person-role').value = 'MEMBER';
@@ -2123,7 +2162,7 @@
       }
     }
 
-    function savePerson(e) {
+    async function savePerson(e) {
       if (!requireRole('ADMIN')) { e.preventDefault(); return; }
       e.preventDefault();
       const id = document.getElementById('person-id').value;
@@ -2131,9 +2170,11 @@
       const phone = document.getElementById('person-phone').value.trim();
       const maxMonthlyRaw=parseInt(document.getElementById('person-max-limit').value,10); const maxMonthly=Number.isFinite(maxMonthlyRaw)?Math.min(99,Math.max(0,maxMonthlyRaw)):3;
       const active=document.getElementById('person-active').value!=='inactive';
-      const password = document.getElementById('person-password').value.trim() || '1234';
+      const typedPassword = document.getElementById('person-password').value;
+      const resetToInitial = document.getElementById('person-password').dataset.resetInitial==='1';
+      if(typedPassword && typedPassword.length<8){alert('A senha definida pelo administrador também precisa ter no mínimo 8 caracteres. Deixe em branco para manter a atual/inicial.');return;}
       const secretQuestion = document.getElementById('person-secret-question').value;
-      const secretAnswer = document.getElementById('person-secret-answer').value.trim();
+      const typedSecretAnswer = document.getElementById('person-secret-answer').value.trim();
       const role = document.getElementById('person-role').value || 'MEMBER';
       const family = document.getElementById('person-family').value.trim().toUpperCase();
       const sex = document.getElementById('person-sex').value;
@@ -2178,16 +2219,24 @@
             alert('O sistema precisa manter pelo menos um administrador.');
             return;
           }
-          people[index] = { ...oldPerson, id, name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+          people[index] = { ...oldPerson, id, name, phone, maxMonthly, active, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion };
         }
       } else {
-        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, active, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion };
         people.push(newPerson);
       }
 
+      const savedId=id||people[people.length-1].id;
+      const savedPerson=people.find(x=>x.id===savedId);
+      if(savedPerson){
+        delete savedPerson.password; delete savedPerson.secretAnswer;
+        if(typedPassword) await setPersonPassword(savedPerson, typedPassword);
+        else if(resetToInitial || !id) clearPersonPasswordToInitial(savedPerson);
+        if(typedSecretAnswer) await setSecretAnswer(savedPerson, typedSecretAnswer);
+        else if(!id){ delete savedPerson.secretAnswerHash; delete savedPerson.secretAnswerSalt; }
+        if(!secretQuestion){ delete savedPerson.secretAnswerHash; delete savedPerson.secretAnswerSalt; }
+      }
       {
-        const savedId=id||people[people.length-1].id;
-        const savedPerson=people.find(x=>x.id===savedId);
         // limpa vínculos antigos apontando para esta pessoa e recria os recíprocos atuais
         people.forEach(x=>{ if(x.id!==savedId){ x.familyLinks=(x.familyLinks||[]).filter(l=>l.personId!==savedId); if(x.spouseId===savedId&&x.id!==spouseId)x.spouseId=''; } });
         if(spouseId){const spouse=people.find(x=>x.id===spouseId);if(spouse)spouse.spouseId=savedId;}
@@ -2446,16 +2495,268 @@
       select.innerHTML += '<option value="__teste__">TESTE (demonstração)</option>';
     }
 
+    /* ===== Senha própria (8+), digital e senha temporária no WhatsApp (senha-digital-v1) =====
+       App local: senhas ficam só como hash SHA-256 com sal por usuário neste aparelho.
+       Celular cadastrado = senha inicial, só até a pessoa criar a própria. */
+    const TEMP_PASSWORD_MINUTES = 30;
+    let loginAuthKind = '';
+
+    function bytesToBase64Url(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+    function base64UrlToBytes(text){const b64=String(text).replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b64+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(bin,c=>c.charCodeAt(0));}
+    function randomSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return bytesToBase64Url(a);}
+    async function hashSecret(value,salt){
+      if(!crypto?.subtle) throw new Error('Este navegador não oferece criptografia segura (crypto.subtle). Use um navegador atual em HTTPS.');
+      const data=new TextEncoder().encode(String(salt)+':'+String(value));
+      const digest=await crypto.subtle.digest('SHA-256',data);
+      return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    async function setPersonPassword(p,plain){
+      p.passwordSalt=randomSalt();
+      p.passwordHash=await hashSecret(plain,p.passwordSalt);
+      p.passwordSetAt=new Date().toISOString();
+      p.mustChangePassword=false;
+      delete p.password; delete p.tempPasswordHash; delete p.tempPasswordSalt; delete p.tempPasswordExpiresAt;
+    }
+    function clearPersonPasswordToInitial(p){
+      delete p.password; delete p.passwordHash; delete p.passwordSalt; delete p.passwordSetAt;
+      delete p.tempPasswordHash; delete p.tempPasswordSalt; delete p.tempPasswordExpiresAt; delete p.tempPasswordGeneratedAt;
+      p.mustChangePassword=false;
+    }
+    async function setSecretAnswer(p,answer){
+      p.secretAnswerSalt=randomSalt();
+      p.secretAnswerHash=await hashSecret(String(answer).trim().toLocaleLowerCase('pt-BR'),p.secretAnswerSalt);
+      delete p.secretAnswer;
+    }
+    function phoneDigitsOf(p){return String(p?.phone||'').replace(/\D/g,'');}
+    function isPhonePassword(p,pass){
+      const digits=String(pass||'').replace(/\D/g,'');
+      const phone=phoneDigitsOf(p);
+      return Boolean(digits&&phone&&(digits===phone||digits===phone.replace(/^55/,'')||'55'+digits===phone));
+    }
+    async function verifyPersonPassword(p,pass){
+      if(!p||!pass) return {ok:false,kind:''};
+      if(p.tempPasswordHash&&p.tempPasswordSalt){
+        if(Date.now()>Number(p.tempPasswordExpiresAt||0)){
+          delete p.tempPasswordHash; delete p.tempPasswordSalt; delete p.tempPasswordExpiresAt; savePeopleToStorage();
+        }else if(await hashSecret(pass,p.tempPasswordSalt)===p.tempPasswordHash){
+          return {ok:true,kind:'temp'};
+        }
+      }
+      if(p.passwordHash&&p.passwordSalt){
+        return (await hashSecret(pass,p.passwordSalt)===p.passwordHash)?{ok:true,kind:'custom'}:{ok:false,kind:''};
+      }
+      if(p.password){ // legado em texto puro: migra na hora
+        if(String(p.password)===String(pass)){
+          if(isPhonePassword(p,pass)){delete p.password;savePeopleToStorage();return {ok:true,kind:'initial'};}
+          await setPersonPassword(p,pass); savePeopleToStorage(); return {ok:true,kind:'custom'};
+        }
+        return {ok:false,kind:''};
+      }
+      if(!p.mustChangePassword&&isPhonePassword(p,pass)) return {ok:true,kind:'initial'};
+      return {ok:false,kind:''};
+    }
+    async function migrateLegacyAuthData(){
+      let changed=false;
+      for(const p of people){
+        if(p.password){
+          if(isPhonePassword(p,p.password)||p.passwordHash) delete p.password;
+          else await setPersonPassword(p,String(p.password));
+          changed=true;
+        }
+        if(p.secretAnswer){
+          if(p.secretAnswerHash) delete p.secretAnswer;
+          else await setSecretAnswer(p,String(p.secretAnswer));
+          changed=true;
+        }
+        if(p.tempPasswordHash&&Date.now()>Number(p.tempPasswordExpiresAt||0)){
+          delete p.tempPasswordHash; delete p.tempPasswordSalt; delete p.tempPasswordExpiresAt; changed=true;
+        }
+      }
+      if(changed) savePeopleToStorage();
+    }
+    function passwordStrength(pw){
+      pw=String(pw||''); let score=0;
+      if(pw.length>=8)score++; if(pw.length>=12)score++;
+      if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))score++;
+      if(/\d/.test(pw))score++;
+      if(/[^A-Za-z0-9]/.test(pw))score++;
+      return score; // 0..5
+    }
+    function updatePasswordStrength(inputId,barId,labelId){
+      const pw=document.getElementById(inputId)?.value||'';
+      const bar=document.getElementById(barId),label=document.getElementById(labelId);
+      if(!bar||!label)return;
+      const score=passwordStrength(pw);
+      const labels=['Muito fraca','Fraca','Razoável','Boa','Forte','Muito forte'];
+      const colors=['#e11d48','#e11d48','#f59e0b','#84cc16','#16a34a','#15803d'];
+      bar.style.width=(pw?Math.max(12,score*20):0)+'%'; bar.style.background=colors[score];
+      label.textContent=pw?('Força: '+labels[score]+(pw.length<8?' — faltam '+(8-pw.length)+' caractere(s)':'')):'Força da senha';
+    }
+    function validateNewPassword(p,pw,confirm){
+      if(!pw||pw.length<8)return 'A nova senha precisa ter no mínimo 8 caracteres.';
+      if(pw!==confirm)return 'A confirmação não é igual à nova senha.';
+      if(isPhonePassword(p,pw))return 'Não use o número do celular como senha própria. Crie uma senha diferente.';
+      if(['12345678','87654321','senha123','password'].includes(pw.toLowerCase()))return 'Essa senha é muito fácil de adivinhar. Crie outra.';
+      return '';
+    }
+    function toggleMinhaSenha(forceOpen){
+      const panel=document.getElementById('minha-senha-panel');
+      if(!panel)return;
+      if(forceOpen===true)panel.classList.remove('hidden');
+      else panel.classList.toggle('hidden');
+      refreshMinhaSenhaPanel();
+      if(!panel.classList.contains('hidden'))panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function refreshMinhaSenhaPanel(){
+      const aviso=document.getElementById('minha-senha-aviso');
+      if(!aviso||!loggedPerson)return;
+      const p=people.find(x=>x.id===loggedPerson.id)||loggedPerson;
+      let texto='';
+      if(p.mustChangePassword)texto='⚠️ Troca obrigatória: você entrou com senha temporária. Crie agora sua senha própria de 8+ caracteres.';
+      else if(loginAuthKind==='initial')texto='👋 Primeiro acesso: você entrou com a senha inicial (seu celular). Crie sua senha própria de 8+ caracteres e, se quiser, cadastre sua digital neste aparelho.';
+      else if(!p.passwordHash)texto='Você ainda não criou senha própria neste aparelho. A senha inicial continua sendo seu celular cadastrado.';
+      aviso.textContent=texto; aviso.classList.toggle('hidden',!texto);
+      atualizarStatusBiometria();
+    }
+    async function changeMyPassword(){
+      if(!loggedPerson){alert('Entre primeiro para trocar sua senha.');return;}
+      const p=people.find(x=>x.id===loggedPerson.id);
+      if(!p)return;
+      const atual=document.getElementById('minha-senha-atual').value;
+      const nova=document.getElementById('minha-senha-nova').value;
+      const confirm=document.getElementById('minha-senha-confirm').value;
+      const erro=validateNewPassword(p,nova,confirm);
+      if(erro){alert(erro);return;}
+      const sessaoTemporaria=p.mustChangePassword&&['temp','must-change-session'].includes(loginAuthKind);
+      if(!sessaoTemporaria){
+        const check=await verifyPersonPassword(p,atual);
+        if(!check.ok){alert('Senha atual incorreta. Se esqueceu, saia e use “Esqueci minha senha” para receber uma temporária no WhatsApp.');return;}
+      }
+      await setPersonPassword(p,nova);
+      loggedPerson={...p,role:p.role||'MEMBER'}; loginAuthKind='custom';
+      savePeopleToStorage();
+      document.getElementById('minha-senha-atual').value='';
+      document.getElementById('minha-senha-nova').value='';
+      document.getElementById('minha-senha-confirm').value='';
+      updatePasswordStrength('minha-senha-nova','minha-senha-forca-barra','minha-senha-forca-texto');
+      refreshMinhaSenhaPanel();
+      alert('Senha própria criada com sucesso! Da próxima vez, entre com ela (o celular deixa de ser a senha neste aparelho).');
+    }
+
+    /* ----- Digital / biometria (WebAuthn, só neste aparelho) ----- */
+    function biometriaSuportada(){return Boolean(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);}
+    function biometriaKey(personId){return 'escalapro_biometria_'+personId;}
+    function credencialBiometria(personId){
+      try{return JSON.parse(localStorage.getItem(biometriaKey(personId))||'null');}catch(e){return null;}
+    }
+    function atualizarStatusBiometria(){
+      const el=document.getElementById('biometria-status');
+      if(!el)return;
+      if(!biometriaSuportada()){el.textContent='Este celular/navegador não suporta digital no aplicativo web (WebAuthn). Use sua senha.';return;}
+      const cred=loggedPerson?credencialBiometria(loggedPerson.id):null;
+      el.textContent=cred?'✅ Digital cadastrada neste aparelho. Na tela de entrada, selecione seu nome e toque em “Entrar com a digital”.':'Nenhuma digital cadastrada neste aparelho ainda.';
+    }
+    function atualizarStatusBiometriaLogin(){
+      const el=document.getElementById('biometria-login-status');
+      const btn=document.getElementById('btn-entrar-digital');
+      if(!el||!btn)return;
+      if(!biometriaSuportada()){
+        el.textContent='Este celular/navegador não suporta digital no aplicativo web. Entre com sua senha.';
+        btn.classList.add('opacity-60'); return;
+      }
+      btn.classList.remove('opacity-60');
+      const pId=document.getElementById('portal-user-select')?.value;
+      el.textContent=(pId&&credencialBiometria(pId))
+        ?'✅ Digital cadastrada neste aparelho para o nome selecionado.'
+        :'A digital vale só no aparelho onde foi cadastrada, depois de entrar com a senha e tocar em “Minha senha”. Nem todo celular/navegador suporta; a senha continua valendo.';
+    }
+    async function cadastrarDigital(){
+      if(!loggedPerson){alert('Entre primeiro para cadastrar sua digital.');return;}
+      if(!biometriaSuportada()){alert('Este celular/navegador não suporta digital no aplicativo web (WebAuthn). Continue usando sua senha.');return;}
+      try{
+        const challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+        const userId=new TextEncoder().encode('carrinho-'+loggedPerson.id);
+        const cred=await navigator.credentials.create({publicKey:{
+          challenge,
+          rp:{name:'Carrinho de Publicação'},
+          user:{id:userId,name:loggedPerson.name,displayName:loggedPerson.name},
+          pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+          authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+          timeout:60000,attestation:'none'
+        }});
+        if(!cred)throw new Error('cancelado');
+        localStorage.setItem(biometriaKey(loggedPerson.id),JSON.stringify({credentialId:bytesToBase64Url(new Uint8Array(cred.rawId)),createdAt:new Date().toISOString()}));
+        atualizarStatusBiometria(); atualizarStatusBiometriaLogin();
+        alert('Digital cadastrada neste aparelho! Da próxima vez, selecione seu nome e toque em “Entrar com a digital”.');
+      }catch(e){
+        alert('Não foi possível cadastrar a digital neste aparelho. Verifique se o celular tem digital/biometria ativada e tente de novo. Sua senha continua valendo.');
+      }
+    }
+    function removerDigital(){
+      if(!loggedPerson)return;
+      localStorage.removeItem(biometriaKey(loggedPerson.id));
+      atualizarStatusBiometria(); atualizarStatusBiometriaLogin();
+      alert('Digital removida deste aparelho. Entre com sua senha.');
+    }
+    async function entrarComDigital(){
+      const pId=document.getElementById('portal-user-select').value;
+      const p=people.find(item=>item.id===pId);
+      if(!p){alert('Selecione seu nome antes de usar a digital.');return;}
+      if(!biometriaSuportada()){alert('Este celular/navegador não suporta digital no aplicativo web. Entre com sua senha.');return;}
+      const saved=credencialBiometria(p.id);
+      if(!saved?.credentialId){alert('Nenhuma digital cadastrada neste aparelho para '+p.name+'. Entre com a senha, abra “Minha senha” e cadastre a digital.');return;}
+      try{
+        const challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+        const assertion=await navigator.credentials.get({publicKey:{
+          challenge,timeout:60000,userVerification:'required',
+          allowCredentials:[{type:'public-key',id:base64UrlToBytes(saved.credentialId)}]
+        }});
+        if(!assertion)throw new Error('cancelado');
+        completePortalLogin(p,'biometric');
+      }catch(e){
+        alert('Digital não confirmada. Tente de novo ou entre com sua senha.');
+      }
+    }
+
+    /* ----- Recuperação: temporária no WhatsApp, administrador e pergunta secreta ----- */
     function showPasswordRecovery() {
       const panel = document.getElementById('password-recovery-panel');
       panel?.classList.remove('hidden');
       document.getElementById('recovery-question-wrap')?.classList.add('hidden');
+      document.getElementById('temp-password-wa-wrap')?.classList.add('hidden');
       document.getElementById('recovery-secret-answer').value = '';
       document.getElementById('recovery-new-password').value = '';
+      const c=document.getElementById('recovery-new-password-confirm'); if(c)c.value='';
     }
 
     function hidePasswordRecovery() {
       document.getElementById('password-recovery-panel')?.classList.add('hidden');
+    }
+
+    async function gerarSenhaTemporariaWhatsApp(){
+      const pId=document.getElementById('portal-user-select').value;
+      const p=people.find(item=>item.id===pId);
+      if(!p){alert('Selecione seu nome antes de gerar a senha temporária.');return;}
+      let phone=phoneDigitsOf(p);
+      if(!phone){alert('Não há WhatsApp cadastrado para este integrante. Peça ajuda ao administrador.');return;}
+      if(!phone.startsWith('55'))phone='55'+phone;
+      const last=Number(p.tempPasswordGeneratedAt||0);
+      if(Date.now()-last<60000){alert('Aguarde 1 minuto para gerar outra senha temporária.');return;}
+      const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
+      const temp=[...bytes].map(b=>alphabet[b%alphabet.length]).join('');
+      p.tempPasswordSalt=randomSalt();
+      p.tempPasswordHash=await hashSecret(temp,p.tempPasswordSalt);
+      p.tempPasswordExpiresAt=Date.now()+TEMP_PASSWORD_MINUTES*60000;
+      p.tempPasswordGeneratedAt=Date.now();
+      delete p.password;
+      savePeopleToStorage();
+      const validade=new Date(p.tempPasswordExpiresAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      const msg='Olá, '+p.name+'! Sua senha temporária do Carrinho de Publicação é: '+temp+'\nEla vale por '+TEMP_PASSWORD_MINUTES+' minutos (até '+validade+') e só pode ser usada uma vez.\nAbra o aplicativo, selecione seu nome, entre com essa senha e crie sua senha própria de 8+ caracteres. Não compartilhe esta mensagem.';
+      const link=document.getElementById('temp-password-wa-link');
+      link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+      document.getElementById('temp-password-wa-info').textContent='Senha temporária gerada para o WhatsApp cadastrado de '+p.name+', válida até '+validade+'. Toque no botão verde e depois em enviar no WhatsApp.';
+      document.getElementById('temp-password-wa-wrap').classList.remove('hidden');
     }
 
     function loadSecretQuestion() {
@@ -2465,37 +2766,72 @@
         alert('Selecione seu nome antes de continuar.');
         return;
       }
-      if (!p.secretQuestion || !p.secretAnswer) {
-        alert('Não existe pergunta secreta cadastrada para este usuário. Peça ao administrador para cadastrá-la.');
+      if (!p.secretQuestion || !(p.secretAnswerHash || p.secretAnswer)) {
+        alert('Não existe pergunta secreta cadastrada para este usuário. Use a senha temporária no WhatsApp ou peça ajuda ao administrador.');
         return;
       }
       document.getElementById('recovery-question-text').textContent = p.secretQuestion;
       document.getElementById('recovery-question-wrap').classList.remove('hidden');
     }
 
-    function resetPasswordWithSecret() {
+    async function resetPasswordWithSecret() {
       const pId = document.getElementById('portal-user-select').value;
       const p = people.find(item => item.id === pId);
       const answer = document.getElementById('recovery-secret-answer').value.trim().toLocaleLowerCase('pt-BR');
-      const newPassword = document.getElementById('recovery-new-password').value.trim();
-      if (!p || !p.secretAnswer || answer !== String(p.secretAnswer).trim().toLocaleLowerCase('pt-BR')) {
+      const newPassword = document.getElementById('recovery-new-password').value;
+      const confirm = document.getElementById('recovery-new-password-confirm')?.value || '';
+      let answerOk=false;
+      if(p&&answer){
+        if(p.secretAnswerHash&&p.secretAnswerSalt)answerOk=(await hashSecret(answer,p.secretAnswerSalt)===p.secretAnswerHash);
+        else if(p.secretAnswer)answerOk=(answer===String(p.secretAnswer).trim().toLocaleLowerCase('pt-BR'));
+      }
+      if (!p || !answerOk) {
         alert('Resposta secreta incorreta.');
         return;
       }
-      if (newPassword.length < 4) {
-        alert('A nova senha deve ter pelo menos 4 caracteres.');
-        return;
-      }
-      p.password = newPassword;
+      const erro=validateNewPassword(p,newPassword,confirm);
+      if(erro){alert(erro);return;}
+      await setPersonPassword(p,newPassword);
+      if(p.secretAnswer)await setSecretAnswer(p,answer);
       savePeopleToStorage();
       document.getElementById('portal-password-input').value = '';
       document.getElementById('recovery-secret-answer').value = '';
       document.getElementById('recovery-new-password').value = '';
+      document.getElementById('recovery-new-password-confirm').value = '';
       hidePasswordRecovery();
-      alert('Senha redefinida. Entre com sua nova senha.');
+      alert('Senha própria redefinida. Entre com sua nova senha.');
     }
 
-    function handlePortalLogin(e) {
+    function completePortalLogin(p,kind){
+      loginAuthKind=kind;
+      if(kind==='temp'){
+        // uso único: apaga a temporária e a senha antiga; troca obrigatória agora
+        delete p.tempPasswordHash; delete p.tempPasswordSalt; delete p.tempPasswordExpiresAt;
+        delete p.passwordHash; delete p.passwordSalt; delete p.password;
+        p.mustChangePassword=true;
+        savePeopleToStorage();
+      }
+      loggedPerson = { ...p, role: p.role || 'MEMBER' };
+      document.getElementById('portal-login-card').classList.add('hidden');
+      document.getElementById('portal-logged-content').classList.remove('hidden');
+      document.getElementById('portal-welcome-title').textContent = `Olá, ${p.name}!`;
+      document.getElementById('portal-avatar').textContent = p.name.substring(0, 2);
+      localStorage.setItem('escalapro_session',p.id);
+      renderPortalUserShifts();
+      renderIndividualCalendar();
+      renderPortalSentMessages();
+      applyRolePermissions();
+      refreshMinhaSenhaPanel();
+      if(p.mustChangePassword||kind==='initial'||!p.passwordHash){
+        switchTab('portal');
+        toggleMinhaSenha(true);
+      }else{
+        document.getElementById('minha-senha-panel')?.classList.add('hidden');
+        switchTab(loggedPerson.role === 'ADMIN' ? 'schedule' : 'portal');
+      }
+    }
+
+    async function handlePortalLogin(e) {
       e.preventDefault();
       const pId = document.getElementById('portal-user-select').value;
       const pass = document.getElementById('portal-password-input').value.trim();
@@ -2507,39 +2843,31 @@
         }
         return;
       }
-
       const p = people.find(item => item.id === pId);
-      const passDigits = pass.replace(/\D/g, '');
-      const phoneDigits = p ? String(p.phone || '').replace(/\D/g, '') : '';
-      const phoneOk = passDigits && phoneDigits && (passDigits === phoneDigits || passDigits === phoneDigits.replace(/^55/, '') || '55' + passDigits === phoneDigits);
-      if (p && pass && (String(p.password || '') === pass || phoneOk)) {
-        loggedPerson = { ...p, role: p.role || 'MEMBER' };
-        document.getElementById('portal-login-card').classList.add('hidden');
-        document.getElementById('portal-logged-content').classList.remove('hidden');
-        document.getElementById('portal-welcome-title').textContent = `Olá, ${p.name}!`;
-        document.getElementById('portal-avatar').textContent = p.name.substring(0, 2);
-        localStorage.setItem('escalapro_session',p.id);
-        renderPortalUserShifts();
-        renderIndividualCalendar();
-        renderPortalSentMessages();
-        applyRolePermissions();
-        switchTab(loggedPerson.role === 'ADMIN' ? 'schedule' : 'portal');
+      const check = p ? await verifyPersonPassword(p,pass) : {ok:false};
+      if (p && check.ok) {
+        document.getElementById('portal-password-input').value='';
+        completePortalLogin(p,check.kind);
       } else {
         const err=document.getElementById('login-error');
-        if(err){err.textContent='Nome ou senha incorretos. Confira o nome selecionado e digite o número do seu celular cadastrado.';err.classList.remove('hidden');}
+        if(err){err.textContent='Nome ou senha incorretos. Use sua senha própria, a digital cadastrada neste aparelho ou, se ainda não criou senha, seu celular cadastrado. Esqueceu? Toque em “Esqueci minha senha”.';err.classList.remove('hidden');}
         alert("Senha incorreta ou integrante não selecionado!");
       }
     }
 
     function handlePortalLogout() {
       loggedPerson = null;
+      loginAuthKind = '';
       localStorage.removeItem('escalapro_session');
       document.getElementById('portal-login-card').classList.remove('hidden');
       document.getElementById('portal-logged-content').classList.add('hidden');
+      document.getElementById('minha-senha-panel')?.classList.add('hidden');
       document.getElementById('portal-password-input').value = '';
       applyRolePermissions();
+      atualizarStatusBiometriaLogin();
       switchTab('portal');
     }
+
 
     function renderPortalUserShifts() {
       const list = document.getElementById('portal-my-shifts-list');
