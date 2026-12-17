@@ -677,6 +677,7 @@
               <i class="fa-solid fa-calendar-days"></i> Ver escala completa
             </button>
             <button onclick="toggleMinhaSenha()" data-version="senha-digital-v1" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">🔐 Minha senha</button>
+            <button onclick="toggleMinhaDisponibilidade()" data-version="disponibilidade-v1" class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl transition">🗓️ Minha disponibilidade</button>
             <button onclick="shareMyOwnScheduleWhatsApp()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-sm"></i> Minha Escala no WhatsApp
             </button>
@@ -706,6 +707,55 @@
               <button type="button" onclick="removerDigital()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Remover digital deste aparelho</button>
             </div>
             <p class="text-[11px] text-slate-500">A digital é confirmada pelo próprio celular (WebAuthn) e vale só neste aparelho/navegador. Nem todo aparelho suporta; a senha continua como alternativa.</p>
+          </div>
+        </div>
+
+
+        <div id="minha-disponibilidade-panel" data-version="disponibilidade-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-amber-200 space-y-4">
+          <h3 class="font-bold text-slate-800 text-sm">🗓️ Minha disponibilidade — indisponível e férias</h3>
+          <p class="text-xs text-slate-500">Marque os dias/horários em que você <strong>não pode</strong> trabalhar e/ou o seu período de <strong>férias</strong>, e envie a solicitação ao administrador. Só entra na escala depois que ele <strong>aprovar</strong>. Neste mesmo aparelho o administrador vê a solicitação na Central de Mensagens; em aparelho diferente, toque no botão do WhatsApp para enviar a ele.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 space-y-2">
+              <div class="text-xs font-extrabold text-rose-900 uppercase">🚫 Estou indisponível</div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase">Dia</label>
+              <input type="date" id="disp-date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+              <div class="space-y-1 text-xs font-semibold text-slate-700">
+                <label class="flex items-center gap-2"><input type="checkbox" class="disp-shift w-4 h-4" value="ALL"> Dia todo</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="disp-shift w-4 h-4" value="M1"> Manhã 07h–09h (Praça)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="disp-shift w-4 h-4" value="M2"> Manhã 09h–11h (Drogasil/Japonês)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="disp-shift w-4 h-4" value="T1"> Tarde 16h–18h (Real Mix/Prédios)</label>
+              </div>
+              <button type="button" onclick="addDispUnavailable()" class="w-full px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">＋ Adicionar dia indisponível</button>
+            </div>
+            <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
+              <div class="text-xs font-extrabold text-amber-900 uppercase">🏖️ Minhas férias</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Início</label><input type="date" id="disp-vac-start" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></div>
+                <div><label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Fim</label><input type="date" id="disp-vac-end" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></div>
+              </div>
+              <button type="button" onclick="addDispVacation()" class="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">＋ Adicionar período de férias</button>
+              <p class="text-[11px] text-slate-500">Nas férias aprovadas você não é escalado em nenhum horário.</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Motivo (opcional)</label>
+            <input type="text" id="disp-reason" maxlength="200" placeholder="Ex.: viagem, compromisso, saúde…" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1">Itens desta solicitação</div>
+            <div id="disp-draft-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="submitAvailabilityRequest()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">📨 Enviar solicitação ao administrador</button>
+            <a id="disp-wa-link" href="#" target="_blank" rel="noopener" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">💬 Enviar também pelo WhatsApp ao administrador</a>
+          </div>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <h4 class="text-xs font-bold text-slate-700">✅ Já aprovado no meu cadastro</h4>
+            <div id="disp-current-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <h4 class="text-xs font-bold text-slate-700">Minhas solicitações de disponibilidade</h4>
+            <div id="disp-requests-list" class="space-y-2"></div>
           </div>
         </div>
 
@@ -1340,7 +1390,7 @@
         document.getElementById('portal-logged-content').classList.remove('hidden');
         document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
         document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
-        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();applyRolePermissions();
+        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();renderDispPanel();applyRolePermissions();
         if(sessionPerson.mustChangePassword){ loginAuthKind='must-change-session'; switchTab('portal'); toggleMinhaSenha(true); }
         else switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
       }else switchTab('portal');
@@ -1538,6 +1588,8 @@
         let shiftsHTML = '';
         const vacationNames=people.filter(person=>isOnVacation(person,dateStr)).map(person=>escapeHtml(person.name));
         if(vacationNames.length)shiftsHTML+=`<div class="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-1.5 py-1">🏖️ De férias: ${vacationNames.join(', ')}</div>`;
+        const unavailableNames=people.filter(person=>unavailableOn(person,dateStr)).map(person=>escapeHtml(person.name));
+        if(unavailableNames.length)shiftsHTML+=`<div class="text-[9px] font-bold text-rose-800 bg-rose-100 border border-rose-300 rounded-lg px-1.5 py-1">🚫 Indisponível: ${unavailableNames.join(', ')}</div>`;
 
         SHIFTS.forEach(shift => {
           const isShiftBlocked = shift.id === 'T1' && noAfternoon;
@@ -1558,6 +1610,7 @@
           const person2 = people.find(person => person.id === p2Id);
           const mixedNonSpouse = person1 && person2 && person1.sex && person2.sex && person1.sex !== person2.sex && !areFamily(person1, person2);
           const vacationAssigned=[person1,person2].filter(person=>person&&isOnVacation(person,dateStr));
+          const unavailableAssigned=[person1,person2].filter(person=>person&&unavailableOn(person,dateStr,shift.id));
           const emptySlots=(p1Id?0:1)+(p2Id?0:1);
           const needsManualFill=Array.isArray(assignedIds)&&emptySlots>0;
           const avoidPair = person1 && person2 && avoidsPartner(person1, person2);
@@ -1572,7 +1625,7 @@
             let p2SelectOptions = `<option value="">-- Selecione --</option>`;
             people.forEach(person => {
               const safeName = String(person.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-              const vacationSuffix=isOnVacation(person,dateStr)?' 🏖️ férias':'';
+              const vacationSuffix=(isOnVacation(person,dateStr)?' 🏖️ férias':'')+(unavailableOn(person,dateStr,shift.id)?' 🚫 indisponível':'');
               p1SelectOptions += `<option value="${person.id}" ${person.id === p1Id ? 'selected' : ''}>${safeName}${vacationSuffix}</option>`;
               p2SelectOptions += `<option value="${person.id}" ${person.id === p2Id ? 'selected' : ''}>${safeName}${vacationSuffix}</option>`;
             });
@@ -1585,6 +1638,7 @@
             ${hasDuplicateAlert ? '<div class="text-[9px] font-bold text-rose-700">⚠ Repetido no dia</div>' : ''}
             ${avoidPair ? '<div class="text-[9px] font-bold text-rose-700">🚫 Estão na lista de evitar trabalhar junto</div>' : ''}
             ${vacationAssigned.length ? '<div class="text-[9px] font-bold text-amber-800">🏖️ '+vacationAssigned.map(person=>escapeHtml(person.name)).join(', ')+' está de férias nesta data</div>' : ''}
+            ${unavailableAssigned.length ? '<div class="text-[9px] font-bold text-rose-800">🚫 '+unavailableAssigned.map(person=>escapeHtml(person.name)).join(', ')+' está indisponível neste horário</div>' : ''}
             ${needsManualFill ? '<div class="text-[9px] font-extrabold text-amber-900 bg-amber-200 rounded px-1.5 py-1">⚠ Sem ninguém'+(isAdmin()?' — preencher manualmente'+(isAutoMode?' (use o modo Manual)':''):'')+'</div>' : ''}
             ${mixedNonSpouse && isAdmin() ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
             ${peopleHTML}
@@ -1678,6 +1732,18 @@
       renderEditingVacations();
     }
     function removeVacationPeriod(index){editingVacations.splice(index,1);renderEditingVacations();}
+    // ===== Indisponibilidade aprovada (disponibilidade-v1) =====
+    function unavailableOn(person,dateStr,shiftId){
+      return (person&&person.unavailable||[]).some(u=>u&&u.date===dateStr&&(!shiftId||(u.shifts||[]).includes('ALL')||(u.shifts||[]).includes(shiftId)));
+    }
+    function shiftLabel(id){return id==='ALL'?'dia todo':id==='M1'?'07h–09h':id==='M2'?'09h–11h':id==='T1'?'16h–18h':id;}
+    function availabilityRequestLines(req){
+      const lines=[];
+      (req&&req.unavailable||[]).forEach(u=>lines.push('🚫 Indisponível em '+formatDateBR(u.date)+' ('+(u.shifts||[]).map(shiftLabel).join(', ')+')'));
+      (req&&req.vacations||[]).forEach(v=>lines.push('🏖️ Férias de '+formatDateBR(v.start)+' a '+formatDateBR(v.end)));
+      if(req&&req.reason)lines.push('Motivo: '+req.reason);
+      return lines;
+    }
     function prefersPartner(a,b){return Boolean(a&&b&&((a.preferredPartnerIds||[]).includes(b.id)||(b.preferredPartnerIds||[]).includes(a.id)));}
     function preferenceScore(a,b){if(!a||!b)return 0;return ((a.preferredPartnerIds||[]).includes(b.id)?1:0)+((b.preferredPartnerIds||[]).includes(a.id)?1:0);}
     function avoidsPartner(a,b){return Boolean(a&&b&&((a.avoidPartnerIds||[]).includes(b.id)||(b.avoidPartnerIds||[]).includes(a.id)));}
@@ -1730,6 +1796,7 @@
             if(isMixedNonSpouse(pair[0],candidate))continue;
             if(otherPartner&&isMixedNonSpouse(otherPartner,pair[1]))continue;
             if(isOnVacation(cand,dateStr)||isOnVacation(personB,otherDate))continue;
+            if(unavailableOn(cand,dateStr,shiftId)||unavailableOn(personB,otherDate,otherShift))continue;
             if(avoidsPartner(personA,cand))continue;
             if(op&&avoidsPartner(op,personB))continue;
             options.push({otherDate,otherShift,other,slot,candidate,score:preferenceScore(personA,cand)+(op?preferenceScore(op,personB):0)});
@@ -1770,6 +1837,7 @@
         if (person.active === false) { alert('Este integrante está inativo. Ative o cadastro em Pessoas → Editar para poder escalar.'); renderCalendar(); return; }
         const vac=vacationPeriodOn(person,dateStr);
         if (vac && !confirm('🏖️ '+person.name+' está de férias de '+formatDateBR(vac.start)+' a '+formatDateBR(vac.end)+'. Escalar mesmo assim?')) { renderCalendar(); return; }
+        if (unavailableOn(person,dateStr,shiftId) && !confirm('🚫 '+person.name+' marcou indisponibilidade neste dia/horário. Escalar mesmo assim?')) { renderCalendar(); return; }
         if (newPersonId === otherSlotId) { alert('A mesma pessoa não pode ocupar as duas vagas do mesmo horário.'); renderCalendar(); return; }
         if (alreadyToday) { alert('Este integrante já está escalado em outro horário neste dia.'); renderCalendar(); return; }
         if (!(person.allowedDays || DEFAULT_DAYS).includes(dayOfWeek) || (person.availability && !(person.availability[dayOfWeek] || []).includes(shiftId))) { alert('Este integrante não está disponível neste dia da semana/horário.'); renderCalendar(); return; }
@@ -1816,7 +1884,7 @@
               const dueByFrequency = isPersonDueOnDate(p, date);
               const notAssignedToday = !assignedToday.has(p.id);
               const seatRequirementMet = !p.needsSeats || shift.hasSeats;
-              return p.active !== false && allowed && dueByFrequency && notAssignedToday && seatRequirementMet && !isOnVacation(p,dateStr);
+              return p.active !== false && allowed && dueByFrequency && notAssignedToday && seatRequirementMet && !isOnVacation(p,dateStr) && !unavailableOn(p,dateStr,shift.id);
             });
 
             const chosenPair = pickBalancedPairByAvailability(availablePeople, counts);
@@ -2820,6 +2888,7 @@
       renderPortalUserShifts();
       renderIndividualCalendar();
       renderPortalSentMessages();
+      renderDispPanel();
       applyRolePermissions();
       refreshMinhaSenhaPanel();
       if(p.mustChangePassword||kind==='initial'||!p.passwordHash){
@@ -2862,6 +2931,8 @@
       document.getElementById('portal-login-card').classList.remove('hidden');
       document.getElementById('portal-logged-content').classList.add('hidden');
       document.getElementById('minha-senha-panel')?.classList.add('hidden');
+      document.getElementById('minha-disponibilidade-panel')?.classList.add('hidden');
+      dispDraft={unavailable:[],vacations:[]};
       document.getElementById('portal-password-input').value = '';
       applyRolePermissions();
       atualizarStatusBiometriaLogin();
@@ -2941,6 +3012,140 @@
       if(navigator.share){try{await navigator.share({title:'Meu calendário',text,url:link});return}catch(e){}}
       try{await navigator.clipboard.writeText(link);alert('Link do seu calendário copiado!');}
       catch(e){prompt('Copie o link do seu calendário:',link);}
+    }
+
+    /* ===== Minha disponibilidade: indisponível + férias -> administrador (disponibilidade-v1) ===== */
+    let dispDraft={unavailable:[],vacations:[]};
+    function toggleMinhaDisponibilidade(forceOpen){
+      const panel=document.getElementById('minha-disponibilidade-panel');if(!panel)return;
+      const open=forceOpen===true?true:panel.classList.contains('hidden');
+      panel.classList.toggle('hidden',!open);
+      if(open){renderDispPanel();panel.scrollIntoView({behavior:'smooth',block:'start'});}
+    }
+    function renderDispPanel(){
+      const draft=document.getElementById('disp-draft-list');if(!draft)return;
+      const items=[];
+      dispDraft.unavailable.forEach((u,i)=>items.push('<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-50 border border-rose-300 text-rose-800 px-2 py-1 rounded-full">🚫 '+formatDateBR(u.date)+' · '+(u.shifts||[]).map(shiftLabel).join(', ')+'<button type="button" onclick="removeDispDraft(\'unavailable\','+i+')" class="text-rose-600 font-extrabold px-1" title="Remover">✕</button></span>'));
+      dispDraft.vacations.forEach((v,i)=>items.push('<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 border border-amber-300 text-amber-800 px-2 py-1 rounded-full">🏖️ '+formatDateBR(v.start)+' a '+formatDateBR(v.end)+'<button type="button" onclick="removeDispDraft(\'vacations\','+i+')" class="text-rose-600 font-extrabold px-1" title="Remover">✕</button></span>'));
+      draft.innerHTML=items.length?items.join(''):'<span class="text-[11px] text-slate-500">Nenhum item ainda. Adicione um dia indisponível e/ou um período de férias acima.</span>';
+      const cur=document.getElementById('disp-current-list');
+      const me=loggedPerson?people.find(p=>p.id===loggedPerson.id):null;
+      const today=dateStrOf(new Date());
+      const approved=[];
+      (me&&me.unavailable||[]).filter(u=>u.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).forEach(u=>approved.push('<span class="text-[11px] font-bold bg-rose-50 border border-rose-200 text-rose-800 px-2 py-1 rounded-full">🚫 '+formatDateBR(u.date)+' · '+(u.shifts||[]).map(shiftLabel).join(', ')+'</span>'));
+      (me&&me.vacations||[]).filter(v=>v.end>=today).sort((a,b)=>a.start.localeCompare(b.start)).forEach(v=>approved.push('<span class="text-[11px] font-bold bg-amber-50 border border-amber-300 text-amber-800 px-2 py-1 rounded-full">🏖️ '+formatDateBR(v.start)+' a '+formatDateBR(v.end)+'</span>'));
+      if(cur)cur.innerHTML=approved.length?approved.join(''):'<span class="text-[11px] text-slate-500">Nada aprovado ainda.</span>';
+      renderDispRequests();
+    }
+    function removeDispDraft(kind,index){dispDraft[kind].splice(index,1);renderDispPanel();}
+    function addDispUnavailable(){
+      const date=document.getElementById('disp-date').value;
+      let shifts=[...document.querySelectorAll('.disp-shift:checked')].map(el=>el.value);
+      if(!date){alert('Escolha o dia em que você está indisponível.');return;}
+      if(!shifts.length){alert('Marque o dia todo ou pelo menos um horário.');return;}
+      if(shifts.includes('ALL'))shifts=['ALL'];
+      const existing=dispDraft.unavailable.find(u=>u.date===date);
+      if(existing){existing.shifts=existing.shifts.includes('ALL')||shifts.includes('ALL')?['ALL']:[...new Set([...existing.shifts,...shifts])];}
+      else dispDraft.unavailable.push({date,shifts});
+      dispDraft.unavailable.sort((a,b)=>a.date.localeCompare(b.date));
+      document.getElementById('disp-date').value='';
+      document.querySelectorAll('.disp-shift').forEach(el=>el.checked=false);
+      renderDispPanel();
+    }
+    function addDispVacation(){
+      const start=document.getElementById('disp-vac-start').value;
+      const end=document.getElementById('disp-vac-end').value;
+      if(!start||!end){alert('Informe o início e o fim das férias.');return;}
+      if(end<start){alert('O fim das férias não pode ser antes do início.');return;}
+      if(dispDraft.vacations.some(v=>v.start===start&&v.end===end)){alert('Esse período de férias já foi adicionado.');return;}
+      dispDraft.vacations.push({start,end});
+      dispDraft.vacations.sort((a,b)=>a.start.localeCompare(b.start));
+      document.getElementById('disp-vac-start').value='';document.getElementById('disp-vac-end').value='';
+      renderDispPanel();
+    }
+    function adminWhatsAppNumber(){
+      const admin=people.find(p=>p.role==='ADMIN');
+      let digits=((admin&&admin.phone)||'').replace(/\D/g,'');
+      if(digits.length===11)digits='55'+digits;
+      return digits;
+    }
+    function submitAvailabilityRequest(){
+      if(!loggedPerson||!people.some(p=>p.id===loggedPerson.id)){alert('Entre com seu nome para enviar sua disponibilidade.');return;}
+      if(!dispDraft.unavailable.length&&!dispDraft.vacations.length){alert('Adicione pelo menos um dia indisponível ou um período de férias antes de enviar.');return;}
+      const reason=document.getElementById('disp-reason').value.trim();
+      const request={kind:'AVAILABILITY',unavailable:dispDraft.unavailable.map(u=>({date:u.date,shifts:[...u.shifts]})),vacations:dispDraft.vacations.map(v=>({...v})),reason};
+      const text='Solicitação de disponibilidade:\n'+availabilityRequestLines(request).join('\n');
+      messages.unshift({id:Date.now().toString(),senderId:loggedPerson.id,senderName:loggedPerson.name,type:'DISPONIBILIDADE',text,date:new Date().toLocaleString('pt-BR'),status:'PENDING',reply:'',request});
+      saveMessagesToStorage();
+      const wa=document.getElementById('disp-wa-link');
+      const number=adminWhatsAppNumber();
+      if(wa&&number){
+        const msg='Olá! Sou '+loggedPerson.name+' (Carrinho de Publicação). Solicito registrar minha disponibilidade:\n'+availabilityRequestLines(request).join('\n')+'\nPode aprovar no aplicativo, por favor?';
+        wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(msg);
+        wa.classList.remove('hidden');
+      }
+      dispDraft={unavailable:[],vacations:[]};
+      document.getElementById('disp-reason').value='';
+      renderDispPanel();renderPortalSentMessages();
+      alert('Solicitação registrada como pendente para o administrador. Se você está em outro aparelho, toque em “Enviar também pelo WhatsApp ao administrador” para ele receber agora.');
+    }
+    function cancelAvailabilityRequest(msgId){
+      if(!loggedPerson)return;
+      const msg=messages.find(m=>m.id===msgId);
+      if(!msg||msg.senderId!==loggedPerson.id||msg.status!=='PENDING')return;
+      if(!confirm('Cancelar esta solicitação de disponibilidade?'))return;
+      msg.status='CANCELLED';msg.decision='CANCELADO';msg.reply='Solicitação cancelada pelo integrante.';
+      saveMessagesToStorage();renderDispPanel();renderPortalSentMessages();
+    }
+    function availabilityStatusLabel(m){
+      if(m.status==='PENDING')return '⏳ Pendente — aguardando o administrador';
+      if(m.status==='CANCELLED'||m.decision==='CANCELADO')return '✖ Cancelada';
+      if(m.decision==='APROVADO')return '✅ Aprovada';
+      if(m.decision==='RECUSADO')return '🚫 Recusada';
+      return 'Resolvida';
+    }
+    function renderDispRequests(){
+      const list=document.getElementById('disp-requests-list');if(!list||!loggedPerson)return;
+      const mine=messages.filter(m=>m.senderId===loggedPerson.id&&m.request&&m.request.kind==='AVAILABILITY');
+      list.innerHTML=mine.length?mine.map(m=>{
+        const color=m.decision==='APROVADO'?'bg-emerald-50 border-emerald-200':m.status==='PENDING'?'bg-amber-50 border-amber-200':'bg-slate-50 border-slate-200';
+        return '<div class="p-3 rounded-xl border text-xs '+color+' space-y-1">'
+          +'<div class="flex flex-wrap justify-between gap-2"><strong>'+availabilityStatusLabel(m)+'</strong><span class="text-slate-400">'+escapeHtml(m.date)+'</span></div>'
+          +availabilityRequestLines(m.request).map(line=>'<div>'+escapeHtml(line)+'</div>').join('')
+          +(m.reply?'<div class="text-[11px] bg-white rounded-lg border border-slate-200 p-2"><strong>Administrador:</strong> '+escapeHtml(m.reply)+'</div>':'')
+          +(m.status==='PENDING'?'<button type="button" onclick="cancelAvailabilityRequest(\''+m.id+'\')" class="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-bold">Cancelar solicitação</button>':'')
+          +'</div>';
+      }).join(''):'<p class="text-[11px] text-slate-400 italic">Nenhuma solicitação de disponibilidade enviada ainda.</p>';
+    }
+    function approveAvailabilityRequest(msgId,approve){
+      if(!requireRole('ADMIN'))return;
+      const msg=messages.find(m=>m.id===msgId);
+      if(!msg||!msg.request||msg.request.kind!=='AVAILABILITY'||msg.status!=='PENDING')return;
+      if(!approve){
+        const reason=prompt('Motivo da recusa (opcional):','');
+        if(reason===null)return;
+        msg.status='RESOLVED';msg.decision='RECUSADO';
+        msg.reply='Solicitação recusada pelo administrador.'+(reason.trim()?' Motivo: '+reason.trim():'');
+      }else{
+        const person=people.find(p=>p.id===msg.senderId);
+        if(!person){alert('Integrante não encontrado no cadastro.');return;}
+        person.unavailable=person.unavailable||[];
+        (msg.request.unavailable||[]).forEach(u=>{
+          const existing=person.unavailable.find(x=>x.date===u.date);
+          if(existing){existing.shifts=existing.shifts.includes('ALL')||(u.shifts||[]).includes('ALL')?['ALL']:[...new Set([...existing.shifts,...(u.shifts||[])])];}
+          else person.unavailable.push({date:u.date,shifts:[...(u.shifts||[])]});
+        });
+        person.unavailable.sort((a,b)=>a.date.localeCompare(b.date));
+        person.vacations=person.vacations||[];
+        (msg.request.vacations||[]).forEach(v=>{if(!person.vacations.some(x=>x.start===v.start&&x.end===v.end))person.vacations.push({start:v.start,end:v.end});});
+        person.vacations.sort((a,b)=>a.start.localeCompare(b.start));
+        savePeopleToStorage();
+        msg.status='RESOLVED';msg.decision='APROVADO';
+        msg.reply='Aprovado. Sua indisponibilidade/férias já estão no cadastro e a escala automática não vai escalar você nesses dias/horários.';
+        renderCalendar();renderPeopleCards();
+      }
+      saveMessagesToStorage();renderMessagesTab();renderPortalSentMessages();renderDispPanel();
+      alert(approve?'Disponibilidade aprovada e registrada no cadastro. Gere a escala novamente para aplicar no mês.':'Solicitação recusada.');
     }
     function submitLocationRequest() {
       if (!loggedPerson) return;
@@ -3064,16 +3269,17 @@
 
       userMsgs.forEach(m => {
         const isResolved = m.status === 'RESOLVED';
+        const statusLabel = m.request && m.request.kind === 'AVAILABILITY' ? availabilityStatusLabel(m) : (isResolved ? 'Resolvida' : m.status === 'CANCELLED' ? 'Cancelada' : 'Pendente');
         list.innerHTML += `
-          <div class="p-2.5 rounded-xl border text-xs ${isResolved ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'} space-y-1">
+          <div class="p-2.5 rounded-xl border text-xs ${m.decision === 'APROVADO' ? 'bg-emerald-50 border-emerald-200' : isResolved ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-200'} space-y-1">
             <div class="flex justify-between items-center text-[10px]">
-              <span class="font-bold text-slate-700">${m.type}</span>
-              <span class="text-slate-400">${m.date}</span>
+              <span class="font-bold text-slate-700">${escapeHtml(m.type)} · ${escapeHtml(statusLabel)}</span>
+              <span class="text-slate-400">${escapeHtml(m.date)}</span>
             </div>
-            <p class="text-slate-800 font-medium text-[11px]">${m.text}</p>
+            <p class="text-slate-800 font-medium text-[11px] whitespace-pre-line">${escapeHtml(m.text)}</p>
             ${m.reply ? `
               <div class="mt-1.5 pt-1.5 border-t border-slate-200 text-[10px] text-brand-900 bg-white p-2 rounded">
-                <strong>Resposta do Organizador:</strong> ${m.reply}
+                <strong>Resposta do Organizador:</strong> ${escapeHtml(m.reply)}
               </div>
             ` : ''}
           </div>
@@ -3103,22 +3309,23 @@
         card.innerHTML = `
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-xs text-slate-800">${m.senderName}</span>
-              <span class="text-[10px] bg-brand-100 text-brand-800 font-bold px-2 py-0.5 rounded">${m.type}</span>
+              <span class="font-bold text-xs text-slate-800">${escapeHtml(m.senderName)}</span>
+              <span class="text-[10px] bg-brand-100 text-brand-800 font-bold px-2 py-0.5 rounded">${escapeHtml(m.type)}</span>
             </div>
             <div class="flex items-center gap-2 text-[10px]">
               <span class="text-slate-400">${m.date}</span>
-              <span class="px-2 py-0.5 font-bold rounded ${isResolved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${isResolved ? 'Resolvido' : 'Pendente'}
+              <span class="px-2 py-0.5 font-bold rounded ${m.decision === 'APROVADO' ? 'bg-emerald-100 text-emerald-800' : isResolved || m.status === 'CANCELLED' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">
+                ${m.request && m.request.kind === 'AVAILABILITY' ? availabilityStatusLabel(m) : (isResolved ? 'Resolvido' : m.status === 'CANCELLED' ? 'Cancelada' : 'Pendente')}
               </span>
             </div>
           </div>
 
-          <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">${m.text}</p>
+          <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line">${escapeHtml(m.text)}</p>
           ${m.request && m.request.kind === 'LOCATION' && m.status !== 'RESOLVED' ? `<div class="flex gap-2"><button onclick="approveLocationRequest('${m.id}',true)" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold">Aprovar mudança</button><button onclick="approveLocationRequest('${m.id}',false)" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-semibold">Recusar</button></div>` : ''}
+          ${m.request && m.request.kind === 'AVAILABILITY' && m.status === 'PENDING' ? `<div class="flex flex-wrap gap-2"><button onclick="approveAvailabilityRequest('${m.id}',true)" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">✅ Aprovar indisponibilidade/férias</button><button onclick="approveAvailabilityRequest('${m.id}',false)" class="px-3 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold">Recusar</button></div><p class="text-[11px] text-slate-500">Ao aprovar, entra no cadastro do integrante e a escala automática não escala nesses dias/horários. Gere a escala novamente para aplicar no mês já montado.</p>` : ''}
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <input type="text" id="reply-input-${m.id}" value="${m.reply || ''}" placeholder="Escrever resposta..." class="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+            <input type="text" id="reply-input-${m.id}" value="${escapeHtml(m.reply || '')}" placeholder="Escrever resposta..." class="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
             <div class="flex gap-2">
               <button onclick="saveMessageReply('${m.id}')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-xs">
                 Salvar Resposta
