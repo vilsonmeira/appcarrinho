@@ -539,6 +539,18 @@
         <div id="stats-month-badge" class="px-3 py-1 bg-brand-50 text-brand-700 border border-brand-200 rounded-xl text-xs font-bold">Maio 2026</div>
       </div>
 
+      <div class="admin-only bg-white p-5 rounded-2xl shadow-sm border-2 border-emerald-200 space-y-3" data-version="presenca-localizacao-v1">
+        <h3 class="text-sm font-bold text-slate-800">📍 Locais do carrinho e presença (1h45)</h3>
+        <p class="text-xs text-slate-500">Cadastre cada ponto estando no local (botão <strong>Usar GPS atual</strong>) ou digitando as coordenadas, e o raio de tolerância. O integrante confirma a chegada na tela dele; depois de <strong>1h45 dentro do raio</strong>, o sistema marca <strong>Designação cumprida ✅</strong>. Se sair antes, o cronômetro pausa. <strong>Nesta versão a configuração e as presenças ficam neste aparelho</strong> — para valer igual no celular de cada integrante, o próximo passo é a nuvem.</p>
+        <div id="presenca-locais-admin" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <button type="button" onclick="salvarLocaisPresenca()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Salvar locais</button>
+        <p id="presenca-locais-status" class="text-[11px] text-slate-500"></p>
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <h4 class="text-xs font-bold text-slate-700">Histórico de presenças neste aparelho</h4>
+          <div id="presenca-resumo-admin" class="space-y-2"></div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
           <h3 class="text-sm font-bold text-slate-700 pb-2 border-b">Frequência Mensal por Integrante (Clique para ver e enviar a escala individual)</h3>
@@ -779,6 +791,7 @@
             <button onclick="toggleMinhaSenha()" data-version="senha-digital-v1" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">🔐 Minha senha</button>
             <button onclick="toggleCalendarioLembretes()" data-version="login-celular-lembretes-v1" class="px-3 py-1.5 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-xl transition">📅 Calendário e lembretes</button>
             <button onclick="toggleMinhaDisponibilidade()" data-version="disponibilidade-v1" class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl transition">🗓️ Minha disponibilidade</button>
+            <button onclick="togglePresencaPanel()" data-version="presenca-localizacao-v1" class="px-3 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition">📍 Presença no local</button>
             <button onclick="shareMyOwnScheduleWhatsApp()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-sm"></i> Minha Escala no WhatsApp
             </button>
@@ -845,6 +858,30 @@
             </label>
           </div>
           <p id="lembrete-status" class="text-[11px] text-slate-500"></p>
+        </div>
+
+        <div id="presenca-panel" data-version="presenca-localizacao-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-emerald-200 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm">📍 Presença no local da designação</h3>
+          <p class="text-xs text-slate-500">Ao chegar ao ponto do carrinho, toque em <strong>“Estou no local / Iniciar designação”</strong> e permita a localização. O aplicativo confere se você está dentro do raio cadastrado pelo administrador, mostra o cronômetro e, depois de <strong>1h45 de presença</strong>, marca automaticamente <strong>“Designação cumprida ✅”</strong>. Se sair do raio antes, o cronômetro <strong>pausa</strong> e só volta a contar quando você retornar ao local.</p>
+          <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><strong>Privacidade e limite do navegador:</strong> nada é rastreado escondido. A localização só é usada durante a designação, depois que você ativa e autoriza, e o aplicativo não guarda suas coordenadas — só chegada, distância aproximada do ponto, pausas e cumprimento. O navegador só acompanha com o aplicativo aberto (ao reabrir, ele confere de novo); com o aplicativo fechado ele não vigia sua localização. Nesta versão, locais e presenças ficam salvos neste aparelho.</p>
+          <div id="presenca-status" class="text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">Carregando sua designação de hoje…</div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-3 rounded-full bg-slate-200 overflow-hidden"><div id="presenca-progresso" class="h-full bg-emerald-500 transition-all" style="width:0%"></div></div>
+            <div id="presenca-cronometro" class="text-lg font-extrabold text-slate-800 tabular-nums">00:00:00</div>
+          </div>
+          <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 rounded-xl border border-slate-200 px-3 py-2">
+            <input type="checkbox" id="presenca-consentimento" class="w-4 h-4 mt-0.5">
+            <span>Autorizo usar minha localização somente durante esta designação, para confirmar chegada, permanência por 1h45 e cumprimento.</span>
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="presenca-btn-iniciar" onclick="iniciarPresencaDesignacao()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">📍 Estou no local / Iniciar designação</button>
+            <button type="button" id="presenca-btn-conferir" onclick="conferirPresencaAgora(true)" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">Conferir localização agora</button>
+            <button type="button" id="presenca-btn-encerrar" onclick="encerrarPresencaDesignacao()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">Encerrar / saí do local</button>
+          </div>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <h4 class="text-xs font-bold text-slate-700">Meu histórico de presença</h4>
+            <div id="presenca-historico" class="space-y-2"></div>
+          </div>
         </div>
 
         <div id="minha-disponibilidade-panel" data-version="disponibilidade-v1" class="hidden bg-white p-5 rounded-2xl shadow-sm border-2 border-amber-200 space-y-4">
@@ -1548,7 +1585,7 @@
         document.getElementById('portal-logged-content').classList.remove('hidden');
         document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
         document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
-        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();renderDispPanel();applyRolePermissions();verificarLembretesDesignacao();
+        renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();renderDispPanel();applyRolePermissions();verificarLembretesDesignacao(); retomarPresencaAoAbrir();
         if(sessionPerson.mustChangePassword){ loginAuthKind='must-change-session'; switchTab('portal'); toggleMinhaSenha(true); }
         else switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
       }else switchTab('portal');
@@ -2485,6 +2522,7 @@
     function renderStats() {
       const container = document.getElementById('stats-list-container');
       if (!container) return;
+      renderPresencaAdmin();
       container.innerHTML = '';
 
       const counts = {};
@@ -3045,7 +3083,7 @@
       renderDispPanel();
       applyRolePermissions();
       refreshMinhaSenhaPanel();
-      verificarLembretesDesignacao();
+      verificarLembretesDesignacao(); retomarPresencaAoAbrir();
       if(p.mustChangePassword||kind==='initial'||!p.passwordHash){
         switchTab('portal');
         toggleMinhaSenha(true);
@@ -3087,6 +3125,7 @@
 
     function handlePortalLogout() {
       if (lembreteTimer) { clearInterval(lembreteTimer); lembreteTimer = null; }
+      pararPresencaWatch(); document.getElementById('presenca-panel')?.classList.add('hidden');
       pararAlarmeVoz();
       document.getElementById('alarme-designacao-banner')?.classList.add('hidden');
       document.getElementById('calendario-lembretes-panel')?.classList.add('hidden');
@@ -3108,6 +3147,7 @@
     function renderPortalUserShifts() {
       const list = document.getElementById('portal-my-shifts-list');
       if (!list || !loggedPerson) return;
+      renderPresencaPanel();
       list.innerHTML = '';
       const select = document.getElementById('location-request-shift');
       if (select) select.innerHTML = '<option value="">Selecione um turno da sua escala</option>';
@@ -4229,6 +4269,416 @@
         if (btn) { btn.disabled = false; btn.textContent = originalText; }
       }
     }
+
+    /* ===== Presença no local por GPS — cumprida após 1h45 (presenca-localizacao-v1) =====
+       Consentimento explícito do integrante; sem rastreamento escondido.
+       Não guarda coordenadas do integrante: só distância aproximada, horas e status.
+       Regra: o cronômetro conta dentro do raio, pausa fora dele e cumpre com 1h45 acumuladas. */
+    const PRESENCA_META_SEGUNDOS = 105 * 60; // 1h45
+    const PRESENCA_LOCAIS_KEY = 'escalapro_locais_presenca_v1';
+    const PRESENCA_REGISTROS_KEY = 'escalapro_presencas_v1';
+    const PRESENCA_PONTOS = [
+      { id: 'PRACA', nome: 'PRAÇA', shiftId: 'M1' },
+      { id: 'DROGASIL', nome: 'DROGASIL / JAPONÊS', shiftId: 'M2' },
+      { id: 'REALMIX', nome: 'REAL MIX / PRÉDIOS', shiftId: 'T1' }
+    ];
+    let presencaWatchId = null;
+    let presencaTimer = null;
+    let presencaUltimaConferencia = 0;
+
+    function presencaEscape(t){ return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function locaisPresenca(){
+      let salvos = {};
+      try { salvos = JSON.parse(localStorage.getItem(PRESENCA_LOCAIS_KEY) || '{}') || {}; } catch(e){}
+      return PRESENCA_PONTOS.map(p => ({ ...p, lat: null, lng: null, raio: 100, ...(salvos[p.id] || {}) }));
+    }
+    function registrosPresenca(){
+      try { const r = JSON.parse(localStorage.getItem(PRESENCA_REGISTROS_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch(e){ return []; }
+    }
+    function salvarRegistrosPresenca(lista){ localStorage.setItem(PRESENCA_REGISTROS_KEY, JSON.stringify(lista.slice(0, 500))); }
+    function distanciaMetros(lat1, lng1, lat2, lng2){
+      const R = 6371000, rad = x => x * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng/2)**2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+    function dentroDoRaio(distancia, raio, precisao){
+      // Tolera parte da imprecisão do GPS, sem transformar um raio pequeno em cerca enorme.
+      const tolerancia = Math.min(Number(precisao) || 0, 50);
+      return distancia <= (Number(raio) || 100) + tolerancia;
+    }
+    function tempoPresencaSegundos(rec, agora = Date.now()){
+      if (!rec) return 0;
+      let total = Number(rec.segundosAcumulados) || 0;
+      if (rec.segmentoInicioISO && rec.status === 'em_andamento') {
+        total += Math.max(0, (agora - new Date(rec.segmentoInicioISO).getTime()) / 1000);
+      }
+      return total;
+    }
+    function fmtDuracaoPresenca(segundos){
+      const s = Math.max(0, Math.floor(segundos));
+      const z = n => String(n).padStart(2, '0');
+      return z(Math.floor(s/3600)) + ':' + z(Math.floor(s%3600/60)) + ':' + z(s%60);
+    }
+    function fmtHoraPresenca(iso){
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    }
+    function pontoDaDesignacao(d){
+      const locais = locaisPresenca();
+      const nome = String(d?.location || '').toUpperCase();
+      return locais.find(p => nome && (nome.includes(p.nome.split(' /')[0]) || p.nome.includes(nome.split(' /')[0])))
+        || locais.find(p => p.shiftId === d?.shiftId)
+        || locais[0];
+    }
+    function designacaoDeHoje(){
+      if (!loggedPerson) return null;
+      const hoje = new Date();
+      const iso = hoje.getFullYear() + '-' + String(hoje.getMonth()+1).padStart(2,'0') + '-' + String(hoje.getDate()).padStart(2,'0');
+      const lista = designacoesDaPessoa(loggedPerson.id);
+      return lista.find(d => d.date === iso) || null;
+    }
+    function proximaDesignacaoPresenca(){
+      if (!loggedPerson) return null;
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      return designacoesDaPessoa(loggedPerson.id).find(d => d.fim >= hoje) || null;
+    }
+    function registroPresencaAtual(){
+      if (!loggedPerson) return null;
+      const d = designacaoDeHoje();
+      const lista = registrosPresenca();
+      if (d) {
+        const rec = lista.find(r => r.personId === loggedPerson.id && r.date === d.date && r.shiftId === d.shiftId);
+        if (rec) return rec;
+      }
+      return lista.find(r => r.personId === loggedPerson.id && ['em_andamento','pausada_fora'].includes(r.status)) || null;
+    }
+    function atualizarRegistroPresenca(rec){
+      const lista = registrosPresenca();
+      const i = lista.findIndex(r => r.id === rec.id);
+      if (i >= 0) lista[i] = rec; else lista.unshift(rec);
+      salvarRegistrosPresenca(lista);
+    }
+    function aplicarConferenciaPresenca(rec, dentro, distancia, precisao, agora = Date.now()){
+      if (!rec || rec.status === 'cumprida') return rec;
+      const agoraISO = new Date(agora).toISOString();
+      rec.distanciaUltima = Math.round(distancia);
+      rec.precisaoUltima = Math.round(precisao || 0);
+      if (dentro) {
+        if (!rec.segmentoInicioISO) rec.segmentoInicioISO = agoraISO;
+        rec.status = 'em_andamento';
+        rec.foraDesdeISO = null;
+        rec.ultimaConfirmacaoISO = agoraISO;
+        const tempo = tempoPresencaSegundos(rec, agora);
+        if (tempo >= PRESENCA_META_SEGUNDOS) {
+          rec.segundosAcumulados = tempo;
+          rec.segmentoInicioISO = null;
+          rec.status = 'cumprida';
+          rec.cumpridaISO = agoraISO;
+          rec.saidaISO = agoraISO;
+        }
+      } else {
+        if (rec.segmentoInicioISO) {
+          const ate = rec.ultimaConfirmacaoISO ? new Date(rec.ultimaConfirmacaoISO).getTime() : agora;
+          rec.segundosAcumulados = (Number(rec.segundosAcumulados) || 0) + Math.max(0, (ate - new Date(rec.segmentoInicioISO).getTime()) / 1000);
+          rec.segmentoInicioISO = null;
+          rec.saidaISO = new Date(ate).toISOString();
+        }
+        if (rec.status !== 'encerrada') rec.status = 'pausada_fora';
+        if (!rec.foraDesdeISO) rec.foraDesdeISO = agoraISO;
+      }
+      atualizarRegistroPresenca(rec);
+      return rec;
+    }
+    function obterPosicaoPresenca(){
+      return new Promise((resolve, reject) => {
+        if (!('geolocation' in navigator)) { reject(new Error('Este navegador não suporta localização.')); return; }
+        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+      });
+    }
+    function erroLocalizacaoPresenca(e){
+      if (e && e.code === 1) return 'Localização não permitida. Permita a localização do aplicativo nas configurações do celular e tente de novo.';
+      if (e && e.code === 2) return 'GPS indisponível agora. Vá para um local aberto, confira se a localização do celular está ligada e tente de novo.';
+      if (e && e.code === 3) return 'O GPS demorou para responder. Tente novamente em local aberto.';
+      return (e && e.message) || 'Não foi possível obter sua localização.';
+    }
+    function togglePresencaPanel(forcar){
+      const panel = document.getElementById('presenca-panel');
+      if (!panel) return;
+      const abrir = typeof forcar === 'boolean' ? forcar : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !abrir);
+      if (abrir) { renderPresencaPanel(); panel.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    }
+    async function iniciarPresencaDesignacao(){
+      if (!loggedPerson) { alert('Entre primeiro para confirmar presença.'); return; }
+      const d = designacaoDeHoje();
+      const status = document.getElementById('presenca-status');
+      if (!d) { if (status) status.textContent = 'Você não tem designação hoje. A presença só pode ser iniciada no dia da sua designação.'; return; }
+      const consent = document.getElementById('presenca-consentimento');
+      if (consent && !consent.checked) { alert('Marque a autorização de localização para iniciar a presença.'); consent.focus(); return; }
+      const ponto = pontoDaDesignacao(d);
+      if (ponto.lat == null || ponto.lng == null) {
+        if (status) status.textContent = '⚠️ O local ' + ponto.nome + ' ainda não foi cadastrado pelo administrador neste aparelho. Peça para ele cadastrar em Resumo → Locais do carrinho, estando no ponto ou digitando as coordenadas.';
+        return;
+      }
+      let rec = registroPresencaAtual();
+      if (rec && rec.status === 'cumprida') { renderPresencaPanel(); return; }
+      if (status) status.textContent = '📡 Conferindo sua localização… permita o acesso quando o celular perguntar.';
+      try {
+        const pos = await obterPosicaoPresenca();
+        const dist = distanciaMetros(pos.coords.latitude, pos.coords.longitude, Number(ponto.lat), Number(ponto.lng));
+        const dentro = dentroDoRaio(dist, ponto.raio, pos.coords.accuracy);
+        if (!rec) {
+          rec = {
+            id: 'pres-' + Date.now() + '-' + loggedPerson.id,
+            personId: loggedPerson.id, personName: loggedPerson.name,
+            date: d.date, shiftId: d.shiftId, locationName: d.location, pontoId: ponto.id, pontoNome: ponto.nome,
+            chegadaISO: new Date().toISOString(), ultimaConfirmacaoISO: null, saidaISO: null, cumpridaISO: null,
+            segundosAcumulados: 0, segmentoInicioISO: null, foraDesdeISO: null,
+            status: 'pausada_fora', consentimentoISO: new Date().toISOString(),
+            distanciaUltima: Math.round(dist), precisaoUltima: Math.round(pos.coords.accuracy || 0)
+          };
+        }
+        rec.consentimentoISO = rec.consentimentoISO || new Date().toISOString();
+        if (rec.status === 'encerrada') rec.status = 'pausada_fora';
+        aplicarConferenciaPresenca(rec, dentro, dist, pos.coords.accuracy);
+        if (!dentro) {
+          alert('Você ainda está fora do local: cerca de ' + Math.round(dist) + ' m do ponto ' + ponto.nome + ' (raio de ' + ponto.raio + ' m). A chegada só é registrada dentro do raio.');
+        }
+        iniciarPresencaWatch();
+        renderPresencaPanel();
+      } catch(e) {
+        if (status) status.textContent = '❌ ' + erroLocalizacaoPresenca(e);
+      }
+    }
+    async function conferirPresencaAgora(manual){
+      const rec = registroPresencaAtual();
+      if (!rec || rec.status === 'cumprida') { renderPresencaPanel(); return; }
+      const ponto = locaisPresenca().find(p => p.id === rec.pontoId) || pontoDaDesignacao(rec);
+      if (ponto.lat == null || ponto.lng == null) return;
+      try {
+        const pos = await obterPosicaoPresenca();
+        const dist = distanciaMetros(pos.coords.latitude, pos.coords.longitude, Number(ponto.lat), Number(ponto.lng));
+        const antes = rec.status;
+        aplicarConferenciaPresenca(rec, dentroDoRaio(dist, ponto.raio, pos.coords.accuracy), dist, pos.coords.accuracy);
+        if (rec.status === 'cumprida' && antes !== 'cumprida') avisarPresencaCumprida(rec);
+        renderPresencaPanel();
+      } catch(e) {
+        if (manual) {
+          const status = document.getElementById('presenca-status');
+          if (status) status.textContent = '❌ ' + erroLocalizacaoPresenca(e);
+        }
+      }
+    }
+    function iniciarPresencaWatch(){
+      pararPresencaWatch();
+      const rec = registroPresencaAtual();
+      if (!rec || rec.status === 'cumprida' || !('geolocation' in navigator)) return;
+      presencaWatchId = navigator.geolocation.watchPosition(pos => {
+        const atual = registroPresencaAtual();
+        if (!atual || atual.status === 'cumprida') { pararPresencaWatch(); return; }
+        const agora = Date.now();
+        if (agora - presencaUltimaConferencia < 15000) return;
+        presencaUltimaConferencia = agora;
+        const ponto = locaisPresenca().find(p => p.id === atual.pontoId);
+        if (!ponto || ponto.lat == null) return;
+        const dist = distanciaMetros(pos.coords.latitude, pos.coords.longitude, Number(ponto.lat), Number(ponto.lng));
+        const antes = atual.status;
+        aplicarConferenciaPresenca(atual, dentroDoRaio(dist, ponto.raio, pos.coords.accuracy), dist, pos.coords.accuracy, agora);
+        if (atual.status === 'cumprida' && antes !== 'cumprida') { avisarPresencaCumprida(atual); pararPresencaWatch(); }
+        renderPresencaPanel();
+      }, () => {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+      presencaTimer = setInterval(() => {
+        const atual = registroPresencaAtual();
+        if (!atual) { pararPresencaWatch(); return; }
+        if (atual.status === 'em_andamento' && tempoPresencaSegundos(atual) >= PRESENCA_META_SEGUNDOS) {
+          conferirPresencaAgora(false);
+        } else if (atual.status !== 'cumprida' && Date.now() - presencaUltimaConferencia >= 60000) {
+          presencaUltimaConferencia = Date.now();
+          conferirPresencaAgora(false);
+        }
+        renderPresencaCronometro(atual);
+      }, 1000);
+    }
+    function pararPresencaWatch(){
+      if (presencaWatchId != null && 'geolocation' in navigator) navigator.geolocation.clearWatch(presencaWatchId);
+      presencaWatchId = null;
+      if (presencaTimer) { clearInterval(presencaTimer); presencaTimer = null; }
+    }
+    function retomarPresencaAoAbrir(){
+      if (!loggedPerson || PUBLIC_MODE || INDIVIDUAL_MODE) return;
+      const rec = registroPresencaAtual();
+      renderPresencaPanel();
+      if (rec && ['em_andamento','pausada_fora'].includes(rec.status) && rec.consentimentoISO) {
+        iniciarPresencaWatch();
+        conferirPresencaAgora(false);
+      }
+    }
+    function encerrarPresencaDesignacao(){
+      const rec = registroPresencaAtual();
+      if (!rec || rec.status === 'cumprida') { renderPresencaPanel(); return; }
+      if (!confirm('Encerrar a presença agora? Se ainda não completou 1h45, ela fica registrada como encerrada antes do cumprimento.')) return;
+      const agora = Date.now();
+      if (rec.segmentoInicioISO) {
+        rec.segundosAcumulados = tempoPresencaSegundos(rec, agora);
+        rec.segmentoInicioISO = null;
+      }
+      rec.saidaISO = new Date(agora).toISOString();
+      if (rec.segundosAcumulados >= PRESENCA_META_SEGUNDOS) {
+        rec.status = 'cumprida'; rec.cumpridaISO = rec.saidaISO;
+      } else {
+        rec.status = 'encerrada';
+      }
+      atualizarRegistroPresenca(rec);
+      pararPresencaWatch();
+      renderPresencaPanel();
+    }
+    function avisarPresencaCumprida(rec){
+      const texto = 'Designação cumprida! Você completou 1 hora e 45 minutos de presença em ' + (rec.pontoNome || rec.locationName) + '. Obrigado!';
+      try {
+        if ('speechSynthesis' in window) {
+          const fala = new SpeechSynthesisUtterance(texto);
+          fala.lang = 'pt-BR';
+          speechSynthesis.speak(fala);
+        }
+      } catch(e){}
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('✅ Designação cumprida', { body: texto });
+        }
+      } catch(e){}
+    }
+    function rotuloStatusPresenca(rec){
+      if (rec.status === 'cumprida') return '✅ Designação cumprida';
+      if (rec.status === 'em_andamento') return '🟢 No local — cronômetro contando';
+      if (rec.status === 'pausada_fora') return '⏸️ Fora do raio — cronômetro pausado';
+      return '⏹️ Encerrada antes de 1h45';
+    }
+    function renderPresencaCronometro(rec){
+      const cron = document.getElementById('presenca-cronometro');
+      const barra = document.getElementById('presenca-progresso');
+      const tempo = rec ? tempoPresencaSegundos(rec) : 0;
+      if (cron) cron.textContent = fmtDuracaoPresenca(Math.min(tempo, PRESENCA_META_SEGUNDOS));
+      if (barra) barra.style.width = Math.min(100, tempo / PRESENCA_META_SEGUNDOS * 100) + '%';
+    }
+    function renderPresencaPanel(){
+      const status = document.getElementById('presenca-status');
+      if (!status || !loggedPerson) return;
+      const d = designacaoDeHoje();
+      const prox = proximaDesignacaoPresenca();
+      const rec = registroPresencaAtual();
+      const btnIniciar = document.getElementById('presenca-btn-iniciar');
+      const btnConferir = document.getElementById('presenca-btn-conferir');
+      const btnEncerrar = document.getElementById('presenca-btn-encerrar');
+      const consent = document.getElementById('presenca-consentimento');
+      if (rec && rec.consentimentoISO && consent) consent.checked = true;
+      if (rec && rec.status === 'cumprida') {
+        status.innerHTML = '✅ <strong>Designação cumprida</strong> em ' + presencaEscape(rec.pontoNome || rec.locationName) + ' — chegada ' + fmtHoraPresenca(rec.chegadaISO) + ', cumprida às ' + fmtHoraPresenca(rec.cumpridaISO) + ' (1h45 de presença).';
+      } else if (rec && rec.status === 'em_andamento') {
+        const falta = Math.max(0, PRESENCA_META_SEGUNDOS - tempoPresencaSegundos(rec));
+        status.innerHTML = '🟢 <strong>Você está no local</strong> (' + presencaEscape(rec.pontoNome || rec.locationName) + '), a cerca de ' + (rec.distanciaUltima ?? '—') + ' m do ponto. Chegada ' + fmtHoraPresenca(rec.chegadaISO) + '. Faltam <strong>' + fmtDuracaoPresenca(falta) + '</strong> para cumprir 1h45. Mantenha o aplicativo aberto para as conferências.';
+      } else if (rec && rec.status === 'pausada_fora') {
+        status.innerHTML = '⏸️ <strong>Cronômetro pausado:</strong> última conferência a cerca de ' + (rec.distanciaUltima ?? '—') + ' m do ponto ' + presencaEscape(rec.pontoNome || rec.locationName) + '. Volte para dentro do raio e toque em “Conferir localização agora” para continuar contando.';
+      } else if (rec && rec.status === 'encerrada') {
+        status.innerHTML = '⏹️ Presença encerrada com ' + fmtDuracaoPresenca(rec.segundosAcumulados) + ' de ' + fmtDuracaoPresenca(PRESENCA_META_SEGUNDOS) + '. Se voltar ao local hoje, toque em iniciar para retomar a mesma designação.';
+      } else if (d) {
+        const ponto = pontoDaDesignacao(d);
+        status.innerHTML = 'Sua designação de hoje: <strong>' + fmtHoraDesignacao(d) + ' — ' + presencaEscape(d.location) + '</strong>' + (d.partners.length ? ', com ' + presencaEscape(d.partners.join(', ')) : '') + '. ' + (ponto.lat == null ? '⚠️ O ponto ' + presencaEscape(ponto.nome) + ' ainda não foi cadastrado pelo administrador neste aparelho.' : 'Ao chegar, autorize a localização e toque em iniciar.');
+      } else if (prox) {
+        status.innerHTML = 'Você não tem designação hoje. A próxima é <strong>' + fmtDataBR(prox.inicio) + ', ' + fmtHoraDesignacao(prox) + ' — ' + presencaEscape(prox.location) + '</strong>. A presença é iniciada no dia, ao chegar ao local.';
+      } else {
+        status.textContent = 'Nenhuma designação encontrada para você neste mês ou no próximo.';
+      }
+      if (btnIniciar) {
+        btnIniciar.classList.toggle('hidden', Boolean(rec && ['em_andamento','cumprida'].includes(rec.status)));
+        btnIniciar.disabled = !d && !rec;
+        btnIniciar.textContent = rec ? '📍 Voltei ao local / Retomar presença' : '📍 Estou no local / Iniciar designação';
+      }
+      if (btnConferir) btnConferir.classList.toggle('hidden', !(rec && ['em_andamento','pausada_fora'].includes(rec.status)));
+      if (btnEncerrar) btnEncerrar.classList.toggle('hidden', !(rec && ['em_andamento','pausada_fora'].includes(rec.status)));
+      renderPresencaCronometro(rec);
+      const hist = document.getElementById('presenca-historico');
+      if (hist) {
+        const meus = registrosPresenca().filter(r => r.personId === loggedPerson.id).slice(0, 20);
+        hist.innerHTML = meus.length ? meus.map(r =>
+          '<div class="p-3 rounded-xl border ' + (r.status === 'cumprida' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200') + ' text-xs">'
+          + '<div class="font-bold text-slate-800">' + rotuloStatusPresenca(r) + ' — ' + presencaEscape(r.pontoNome || r.locationName) + '</div>'
+          + '<div class="text-slate-500">Data ' + presencaEscape(r.date.split('-').reverse().join('/')) + ' · chegada ' + fmtHoraPresenca(r.chegadaISO)
+          + (r.cumpridaISO ? ' · cumprida ' + fmtHoraPresenca(r.cumpridaISO) : (r.saidaISO ? ' · saída/pausa ' + fmtHoraPresenca(r.saidaISO) : ''))
+          + ' · presença ' + fmtDuracaoPresenca(Math.min(tempoPresencaSegundos(r), PRESENCA_META_SEGUNDOS)) + '</div></div>'
+        ).join('') : '<p class="text-xs text-slate-400 italic">Nenhuma presença registrada ainda neste aparelho.</p>';
+      }
+    }
+    function renderPresencaAdmin(){
+      const box = document.getElementById('presenca-locais-admin');
+      if (box && isAdmin()) {
+        box.innerHTML = locaisPresenca().map(p =>
+          '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">'
+          + '<div class="text-xs font-extrabold text-slate-800">📍 ' + presencaEscape(p.nome) + '</div>'
+          + '<div class="text-[11px] ' + (p.lat == null ? 'text-rose-700 font-bold' : 'text-emerald-700 font-bold') + '">' + (p.lat == null ? 'Ainda não cadastrado' : 'Cadastrado neste aparelho') + '</div>'
+          + '<label class="block text-[11px] font-bold text-slate-600">Latitude<input id="presenca-lat-' + p.id + '" inputmode="decimal" value="' + (p.lat ?? '') + '" placeholder="-23.550520" class="mt-1 w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-white"></label>'
+          + '<label class="block text-[11px] font-bold text-slate-600">Longitude<input id="presenca-lng-' + p.id + '" inputmode="decimal" value="' + (p.lng ?? '') + '" placeholder="-46.633308" class="mt-1 w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-white"></label>'
+          + '<label class="block text-[11px] font-bold text-slate-600">Raio de tolerância (metros)<input id="presenca-raio-' + p.id + '" type="number" min="30" max="500" step="10" value="' + (p.raio || 100) + '" class="mt-1 w-full px-2 py-2 text-xs rounded-lg border border-slate-200 bg-white"></label>'
+          + '<button type="button" onclick="capturarGPSLocalPresenca(\'' + p.id + '\')" class="w-full px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">📡 Usar GPS atual (estando no local)</button>'
+          + '</div>'
+        ).join('');
+      }
+      const resumo = document.getElementById('presenca-resumo-admin');
+      if (resumo && isAdmin()) {
+        const lista = registrosPresenca().slice(0, 30);
+        const cumpridas = lista.filter(r => r.status === 'cumprida').length;
+        resumo.innerHTML = (lista.length
+          ? '<p class="text-xs font-bold text-emerald-800">' + cumpridas + ' designação(ões) cumprida(s) entre os registros recentes deste aparelho.</p>'
+            + lista.map(r =>
+              '<div class="p-3 rounded-xl border ' + (r.status === 'cumprida' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200') + ' text-xs">'
+              + '<div class="font-bold text-slate-800">' + presencaEscape(r.personName) + ' — ' + rotuloStatusPresenca(r) + '</div>'
+              + '<div class="text-slate-500">' + presencaEscape(r.date.split('-').reverse().join('/')) + ' · ' + presencaEscape(r.pontoNome || r.locationName)
+              + ' · chegada ' + fmtHoraPresenca(r.chegadaISO)
+              + (r.cumpridaISO ? ' · cumprida ' + fmtHoraPresenca(r.cumpridaISO) : (r.saidaISO ? ' · saída/pausa ' + fmtHoraPresenca(r.saidaISO) : ''))
+              + ' · presença ' + fmtDuracaoPresenca(Math.min(tempoPresencaSegundos(r), PRESENCA_META_SEGUNDOS)) + '</div></div>'
+            ).join('')
+          : '<p class="text-xs text-slate-400 italic">Nenhuma presença registrada ainda neste aparelho.</p>');
+      }
+    }
+    async function capturarGPSLocalPresenca(pontoId){
+      if (!requireRole('ADMIN')) return;
+      const status = document.getElementById('presenca-locais-status');
+      if (status) status.textContent = '📡 Obtendo GPS atual… permita a localização.';
+      try {
+        const pos = await obterPosicaoPresenca();
+        const lat = document.getElementById('presenca-lat-' + pontoId);
+        const lng = document.getElementById('presenca-lng-' + pontoId);
+        if (lat) lat.value = pos.coords.latitude.toFixed(6);
+        if (lng) lng.value = pos.coords.longitude.toFixed(6);
+        if (status) status.textContent = '✅ GPS capturado (precisão aproximada de ' + Math.round(pos.coords.accuracy || 0) + ' m). Confira o raio e toque em “Salvar locais”.';
+      } catch(e) {
+        if (status) status.textContent = '❌ ' + erroLocalizacaoPresenca(e);
+      }
+    }
+    function salvarLocaisPresenca(){
+      if (!requireRole('ADMIN')) return;
+      const status = document.getElementById('presenca-locais-status');
+      const salvos = {};
+      for (const p of PRESENCA_PONTOS) {
+        const latTxt = (document.getElementById('presenca-lat-' + p.id)?.value || '').trim().replace(',', '.');
+        const lngTxt = (document.getElementById('presenca-lng-' + p.id)?.value || '').trim().replace(',', '.');
+        const raio = Math.min(500, Math.max(30, Number(document.getElementById('presenca-raio-' + p.id)?.value) || 100));
+        if (!latTxt && !lngTxt) { salvos[p.id] = { lat: null, lng: null, raio }; continue; }
+        const lat = Number(latTxt), lng = Number(lngTxt);
+        if (!isFinite(lat) || lat < -90 || lat > 90 || !isFinite(lng) || lng < -180 || lng > 180) {
+          if (status) status.textContent = '❌ Coordenadas inválidas em ' + p.nome + '. Confira latitude e longitude.';
+          return;
+        }
+        salvos[p.id] = { lat, lng, raio };
+      }
+      localStorage.setItem(PRESENCA_LOCAIS_KEY, JSON.stringify(salvos));
+      renderPresencaAdmin();
+      renderPresencaPanel();
+      const novoStatus = document.getElementById('presenca-locais-status');
+      if (novoStatus) novoStatus.textContent = '✅ Locais salvos neste aparelho. O integrante já pode confirmar presença nos pontos cadastrados.';
+    }
+
   </script>
 <!-- EscalaPro atualizado: editar pessoas com cadastro completo anterior + família, preferidos e evitar -->
 
