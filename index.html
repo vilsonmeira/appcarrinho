@@ -737,6 +737,7 @@
             <button type="button" onclick="document.getElementById('edit-section-basic').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Dados e acesso</button>
             <button type="button" onclick="document.getElementById('edit-section-family').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Família e parceiros</button>
             <button type="button" onclick="document.getElementById('edit-section-availability').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Disponibilidade</button>
+            <button type="button" onclick="document.getElementById('edit-section-vacation').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-amber-300 text-[11px] font-bold text-amber-800">🏖️ Férias</button>
           </div>
         </div>
         <h4 id="edit-section-basic" class="text-sm font-extrabold text-slate-800 pt-1">1. Dados, acesso e situação</h4>
@@ -948,6 +949,18 @@
             </div>
           </div>
           <p class="text-[10px] text-indigo-800">A disponibilidade será usada automaticamente na geração da escala e na validação de alterações manuais.</p>
+        </div>
+
+        <h4 id="edit-section-vacation" class="text-sm font-extrabold text-slate-800 pt-1">4. Férias</h4>
+        <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-900 uppercase">🏖️ Períodos de férias — não escalar</div>
+          <p class="text-[11px] text-amber-800">Informe o início e o fim. Nesse período a escala automática nunca escala esta pessoa. Pode adicionar vários períodos.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Início das férias</label><input type="date" id="person-vacation-start" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Fim das férias</label><input type="date" id="person-vacation-end" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></div>
+          </div>
+          <button type="button" onclick="addVacationPeriod()" class="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">＋ Adicionar período de férias</button>
+          <div id="person-vacation-list" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div class="pt-3 pb-1 border-t border-slate-100 flex justify-between items-center sticky bottom-0 bg-white z-20">
@@ -1380,6 +1393,8 @@
         const card = document.createElement('div');
         card.className = `day-card border flex flex-col ${cardBgClass}`;
         let shiftsHTML = '';
+        const vacationNames=people.filter(person=>isOnVacation(person,dateStr)).map(person=>escapeHtml(person.name));
+        if(vacationNames.length)shiftsHTML+=`<div class="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-1.5 py-1">🏖️ De férias: ${vacationNames.join(', ')}</div>`;
 
         SHIFTS.forEach(shift => {
           const isShiftBlocked = shift.id === 'T1' && noAfternoon;
@@ -1399,28 +1414,35 @@
           const person1 = people.find(person => person.id === p1Id);
           const person2 = people.find(person => person.id === p2Id);
           const mixedNonSpouse = person1 && person2 && person1.sex && person2.sex && person1.sex !== person2.sex && !areFamily(person1, person2);
+          const vacationAssigned=[person1,person2].filter(person=>person&&isOnVacation(person,dateStr));
+          const emptySlots=(p1Id?0:1)+(p2Id?0:1);
+          const needsManualFill=Array.isArray(assignedIds)&&emptySlots>0;
           const avoidPair = person1 && person2 && avoidsPartner(person1, person2);
           const safeName1 = person1 ? String(person1.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           const safeName2 = person2 ? String(person2.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           let peopleHTML = '';
           if (isAutoMode) {
-            peopleHTML = `<div class="grid grid-cols-1 gap-1"><span class="shift-person-name ${safeName1 ? '' : 'shift-person-empty'}">${safeName1 || 'DISPONÍVEL'}</span><span class="shift-person-name ${safeName2 ? '' : 'shift-person-empty'}">${safeName2 || 'DISPONÍVEL'}</span></div>`;
+            const emptyLabel=needsManualFill?'⚠ SEM NINGUÉM — PREENCHER MANUALMENTE':'DISPONÍVEL';
+            peopleHTML = `<div class="grid grid-cols-1 gap-1"><span class="shift-person-name ${safeName1 ? '' : 'shift-person-empty'}">${safeName1 || emptyLabel}</span><span class="shift-person-name ${safeName2 ? '' : 'shift-person-empty'}">${safeName2 || emptyLabel}</span></div>`;
           } else {
             let p1SelectOptions = `<option value="">-- Selecione --</option>`;
             let p2SelectOptions = `<option value="">-- Selecione --</option>`;
             people.forEach(person => {
               const safeName = String(person.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-              p1SelectOptions += `<option value="${person.id}" ${person.id === p1Id ? 'selected' : ''}>${safeName}</option>`;
-              p2SelectOptions += `<option value="${person.id}" ${person.id === p2Id ? 'selected' : ''}>${safeName}</option>`;
+              const vacationSuffix=isOnVacation(person,dateStr)?' 🏖️ férias':'';
+              p1SelectOptions += `<option value="${person.id}" ${person.id === p1Id ? 'selected' : ''}>${safeName}${vacationSuffix}</option>`;
+              p2SelectOptions += `<option value="${person.id}" ${person.id === p2Id ? 'selected' : ''}>${safeName}${vacationSuffix}</option>`;
             });
             peopleHTML = `<div class="grid grid-cols-2 gap-1 text-[10px]"><select onchange="handleIndividualChange('${dateStr}', '${shift.id}', 0, this.value)" class="w-full bg-white border border-slate-200 rounded px-1 py-1 text-[9px]">${p1SelectOptions}</select><select onchange="handleIndividualChange('${dateStr}', '${shift.id}', 1, this.value)" class="w-full bg-white border border-slate-200 rounded px-1 py-1 text-[9px]">${p2SelectOptions}</select></div>`;
           }
           const shiftClass = shift.id === 'M1' ? 'shift-m1' : shift.id === 'M2' ? 'shift-m2' : 'shift-t1';
           const timeLabel = shift.id === 'M1' ? '07h–09h' : shift.id === 'M2' ? '09h–11h' : '16h–18h';
-          shiftsHTML += `<div class="shift-card ${shiftClass} border ${hasDuplicateAlert ? 'border-rose-500 ring-1 ring-rose-300' : ''} space-y-1">
+          shiftsHTML += `<div class="shift-card ${shiftClass} border ${hasDuplicateAlert ? 'border-rose-500 ring-1 ring-rose-300' : needsManualFill ? 'border-amber-500 ring-2 ring-amber-300 bg-amber-50' : ''} space-y-1">
             <div class="flex flex-col gap-0.5"><span class="text-[10px] font-extrabold text-slate-800">${timeLabel}</span><span class="text-[9px] font-bold text-slate-600">${shift.location}</span></div>
             ${hasDuplicateAlert ? '<div class="text-[9px] font-bold text-rose-700">⚠ Repetido no dia</div>' : ''}
             ${avoidPair ? '<div class="text-[9px] font-bold text-rose-700">🚫 Estão na lista de evitar trabalhar junto</div>' : ''}
+            ${vacationAssigned.length ? '<div class="text-[9px] font-bold text-amber-800">🏖️ '+vacationAssigned.map(person=>escapeHtml(person.name)).join(', ')+' está de férias nesta data</div>' : ''}
+            ${needsManualFill ? '<div class="text-[9px] font-extrabold text-amber-900 bg-amber-200 rounded px-1.5 py-1">⚠ Sem ninguém — preencher manualmente'+(isAutoMode?' (use o modo Manual)':'')+'</div>' : ''}
             ${mixedNonSpouse ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
             ${peopleHTML}
           </div>`;
@@ -1482,6 +1504,37 @@
       renderEditingFamilyLinks();
     }
     function removeFamilyLink(index){editingFamilyLinks.splice(index,1);renderEditingFamilyLinks();}
+    // ===== Férias =====
+    let editingVacations=[];
+    function dateStrOf(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
+    function formatDateBR(iso){return iso?iso.split('-').reverse().join('/'):'—';}
+    function vacationPeriodOn(person,dateOrStr){
+      const ds=typeof dateOrStr==='string'?dateOrStr:dateStrOf(dateOrStr);
+      return (person&&person.vacations||[]).find(v=>v&&v.start&&v.end&&ds>=v.start&&ds<=v.end)||null;
+    }
+    function isOnVacation(person,dateOrStr){return Boolean(vacationPeriodOn(person,dateOrStr));}
+    function vacationTagText(person){
+      const today=dateStrOf(new Date());
+      const periods=[...(person.vacations||[])].filter(v=>v&&v.end>=today).sort((a,b)=>a.start.localeCompare(b.start));
+      if(!periods.length)return '';
+      const v=periods[0];
+      return today>=v.start?'🏖️ Férias até '+formatDateBR(v.end):'🏖️ Férias '+formatDateBR(v.start)+' a '+formatDateBR(v.end);
+    }
+    function renderEditingVacations(){
+      const box=document.getElementById('person-vacation-list');if(!box)return;
+      box.innerHTML=editingVacations.length?editingVacations.map((v,i)=>'<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white border border-amber-300 text-amber-800 px-2 py-1 rounded-full">🏖️ '+formatDateBR(v.start)+' a '+formatDateBR(v.end)+'<button type="button" onclick="removeVacationPeriod('+i+')" class="text-rose-600 font-extrabold px-1" title="Remover período">✕</button></span>').join(''):'<span class="text-[11px] text-slate-500">Nenhum período de férias cadastrado.</span>';
+    }
+    function addVacationPeriod(){
+      const start=document.getElementById('person-vacation-start').value;
+      const end=document.getElementById('person-vacation-end').value;
+      if(!start||!end){alert('Informe o início e o fim das férias.');return;}
+      if(end<start){alert('O fim das férias não pode ser antes do início.');return;}
+      if(editingVacations.some(v=>v.start===start&&v.end===end)){alert('Esse período de férias já foi adicionado.');return;}
+      editingVacations.push({start,end});editingVacations.sort((a,b)=>a.start.localeCompare(b.start));
+      document.getElementById('person-vacation-start').value='';document.getElementById('person-vacation-end').value='';
+      renderEditingVacations();
+    }
+    function removeVacationPeriod(index){editingVacations.splice(index,1);renderEditingVacations();}
     function prefersPartner(a,b){return Boolean(a&&b&&((a.preferredPartnerIds||[]).includes(b.id)||(b.preferredPartnerIds||[]).includes(a.id)));}
     function preferenceScore(a,b){if(!a||!b)return 0;return ((a.preferredPartnerIds||[]).includes(b.id)?1:0)+((b.preferredPartnerIds||[]).includes(a.id)?1:0);}
     function avoidsPartner(a,b){return Boolean(a&&b&&((a.avoidPartnerIds||[]).includes(b.id)||(b.avoidPartnerIds||[]).includes(a.id)));}
@@ -1533,6 +1586,7 @@
             const cand=people.find(p=>p.id===candidate), op=people.find(p=>p.id===otherPartner);
             if(isMixedNonSpouse(pair[0],candidate))continue;
             if(otherPartner&&isMixedNonSpouse(otherPartner,pair[1]))continue;
+            if(isOnVacation(cand,dateStr)||isOnVacation(personB,otherDate))continue;
             if(avoidsPartner(personA,cand))continue;
             if(op&&avoidsPartner(op,personB))continue;
             options.push({otherDate,otherShift,other,slot,candidate,score:preferenceScore(personA,cand)+(op?preferenceScore(op,personB):0)});
@@ -1571,6 +1625,8 @@
         );
         if (!person) { alert('Integrante não encontrado.'); renderCalendar(); return; }
         if (person.active === false) { alert('Este integrante está inativo. Ative o cadastro em Pessoas → Editar para poder escalar.'); renderCalendar(); return; }
+        const vac=vacationPeriodOn(person,dateStr);
+        if (vac && !confirm('🏖️ '+person.name+' está de férias de '+formatDateBR(vac.start)+' a '+formatDateBR(vac.end)+'. Escalar mesmo assim?')) { renderCalendar(); return; }
         if (newPersonId === otherSlotId) { alert('A mesma pessoa não pode ocupar as duas vagas do mesmo horário.'); renderCalendar(); return; }
         if (alreadyToday) { alert('Este integrante já está escalado em outro horário neste dia.'); renderCalendar(); return; }
         if (!(person.allowedDays || DEFAULT_DAYS).includes(dayOfWeek) || (person.availability && !(person.availability[dayOfWeek] || []).includes(shiftId))) { alert('Este integrante não está disponível neste dia da semana/horário.'); renderCalendar(); return; }
@@ -1617,7 +1673,7 @@
               const dueByFrequency = isPersonDueOnDate(p, date);
               const notAssignedToday = !assignedToday.has(p.id);
               const seatRequirementMet = !p.needsSeats || shift.hasSeats;
-              return p.active !== false && allowed && dueByFrequency && notAssignedToday && seatRequirementMet;
+              return p.active !== false && allowed && dueByFrequency && notAssignedToday && seatRequirementMet && !isOnVacation(p,dateStr);
             });
 
             const chosenPair = pickBalancedPairByAvailability(availablePeople, counts);
@@ -1628,6 +1684,16 @@
               counts[chosenPair[1].id]++;
               assignedToday.add(chosenPair[0].id);
               assignedToday.add(chosenPair[1].id);
+            } else if (availablePeople.length === 1) {
+              // Só uma pessoa disponível: escala ela e deixa a outra vaga
+              // vazia e destacada para preenchimento manual.
+              scheduleData[dateStr][shift.id] = [availablePeople[0].id, ''];
+              counts[availablePeople[0].id]++;
+              assignedToday.add(availablePeople[0].id);
+            } else {
+              // Ninguém disponível (férias/indisponibilidade): horário vazio
+              // e destacado para o administrador preencher manualmente.
+              scheduleData[dateStr][shift.id] = ['', ''];
             }
           });
         }
@@ -1677,6 +1743,8 @@
         const avoidNames=(person.avoidPartnerIds||[]).map(id=>people.find(x=>x.id===id)?.name).filter(Boolean);
         const partnerTags=(prefNames.length?`<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold">⭐ Prefere: ${prefNames.join(', ')}</span>`:'')+(avoidNames.length?`<span class="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">🚫 Evitar: ${avoidNames.join(', ')}</span>`:'');
         const familyLinksTag = familyLinksText(person).map(t=>`<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">👪 ${t}</span>`).join('');
+        const vacationTagTextValue=vacationTagText(person);
+        const vacationTag=vacationTagTextValue?`<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">${vacationTagTextValue}</span>`:'';
         const activeTag = person.active===false ? `<span class="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">⏸️ Inativo</span>` : `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">✅ Ativo</span>`;
         const accessibilityTag = person.needsSeats
           ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-wheelchair"></i> Requer Assento</span>`
@@ -1704,6 +1772,7 @@
                   ${familyLinksTag}
                   ${partnerTags}
                   ${accessibilityTag}
+                  ${vacationTag}
                   ${activeTag}
                 </div>
                 <p class="text-xs text-slate-400"><i class="fa-brands fa-whatsapp text-emerald-500"></i> ${person.phone}</p>
@@ -1845,6 +1914,9 @@
           document.getElementById('person-family-relation').value='';
           renderEditingFamilyLinks();
           editingPersonId=p.id; editingPreferredIds=[...(p.preferredPartnerIds||[])].slice(0,5); editingAvoidIds=[...(p.avoidPartnerIds||[])];
+          editingVacations=(p.vacations||[]).map(v=>({...v}));
+          document.getElementById('person-vacation-start').value='';document.getElementById('person-vacation-end').value='';
+          renderEditingVacations();
           document.getElementById('preferred-search').value=''; document.getElementById('avoid-search').value='';
           renderPartnerPickers();
           document.getElementById('person-needs-seats').checked = Boolean(p.needsSeats);
@@ -1885,6 +1957,9 @@
         document.getElementById('person-family-relation').value='';
         renderEditingFamilyLinks();
         editingPersonId=''; editingPreferredIds=[]; editingAvoidIds=[];
+        editingVacations=[];
+        document.getElementById('person-vacation-start').value='';document.getElementById('person-vacation-end').value='';
+        renderEditingVacations();
         document.getElementById('preferred-search').value=''; document.getElementById('avoid-search').value='';
         renderPartnerPickers();
         document.getElementById('person-needs-seats').checked = false;
@@ -1960,6 +2035,14 @@
       const pendingPerson=document.getElementById('person-family-person').value;
       if(pendingRelation&&pendingPerson&&!editingFamilyLinks.some(l=>l.personId===pendingPerson&&l.relation===pendingRelation))editingFamilyLinks.push({personId:pendingPerson,relation:pendingRelation});
       const familyLinks=editingFamilyLinks.map(l=>({...l}));
+      const pendingVacStart=document.getElementById('person-vacation-start').value;
+      const pendingVacEnd=document.getElementById('person-vacation-end').value;
+      if(pendingVacStart||pendingVacEnd){
+        if(!pendingVacStart||!pendingVacEnd){alert('Informe o início e o fim das férias, ou limpe os dois campos.');return;}
+        if(pendingVacEnd<pendingVacStart){alert('O fim das férias não pode ser antes do início.');return;}
+        if(!editingVacations.some(v=>v.start===pendingVacStart&&v.end===pendingVacEnd))editingVacations.push({start:pendingVacStart,end:pendingVacEnd});
+      }
+      const vacations=editingVacations.map(v=>({...v})).sort((a,b)=>a.start.localeCompare(b.start));
       const preferredPartnerIds=[...new Set(editingPreferredIds)].slice(0,5);
       const avoidPartnerIds=[...new Set(editingAvoidIds)].filter(x=>!preferredPartnerIds.includes(x));
       const conjugeLink=familyLinks.find(l=>l.relation==='conjuge');
@@ -1988,10 +2071,10 @@
             alert('O sistema precisa manter pelo menos um administrador.');
             return;
           }
-          people[index] = { ...oldPerson, id, name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+          people[index] = { ...oldPerson, id, name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         }
       } else {
-        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, vacations, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         people.push(newPerson);
       }
 
@@ -2749,7 +2832,7 @@
           const assigned = (scheduleData[dateStr] && scheduleData[dateStr][shift.id]) || [];
           const names = [pdfPersonName(assigned[0]), pdfPersonName(assigned[1])];
           shifts += `<div class="a4-shift ${meta.cls}"><div class="a4-shift-top"><span>${meta.time}</span><span>${meta.place}</span></div>`
-            + names.map(name => `<div class="a4-name${name ? '' : ' empty'}">${pdfEscape(name || 'DISPONÍVEL')}</div>`).join('')
+            + names.map(name => `<div class="a4-name${name ? '' : ' empty'}">${pdfEscape(name || '⚠ SEM NINGUÉM — MANUAL')}</div>`).join('')
             + '</div>';
         });
         cells += `<div class="a4-day ${dayClass}"><div class="a4-day-head"><span>DIA ${day}</span>${holiday ? '<span class="a4-holiday-tag">FERIADO</span>' : ''}</div>${shifts}</div>`;
