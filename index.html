@@ -751,7 +751,33 @@
             </select>
           </div>
         </div>
-        <p class="text-[11px] text-slate-500">Parceiros de sexo diferente só são mantidos sem alerta quando forem cônjuges. Nos outros casos, a escala mostra o botão “Trocar parceiro”.</p>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2">
+          <div class="text-xs font-bold text-emerald-900 uppercase">👪 Membro da família</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Esta pessoa é</label>
+              <select id="person-family-relation" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+                <option value="">Selecione o vínculo</option>
+                <option value="filho">Filho(a) de</option>
+                <option value="pai">Pai de</option>
+                <option value="mae">Mãe de</option>
+                <option value="irmao">Irmão(ã) de</option>
+                <option value="conjuge">Cônjuge de</option>
+                <option value="outro">Outro familiar de</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Familiar</label>
+              <select id="person-family-person" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+                <option value="">Selecione a pessoa</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="addFamilyLink()" class="w-full px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">＋ Adicionar vínculo familiar</button>
+          <div id="person-family-links" class="flex flex-wrap gap-1.5"></div>
+          <p class="text-[11px] text-emerald-800">Ex.: para cadastrar o filho, escolha “Filho(a) de” e selecione o pai ou a mãe. O vínculo contrário é criado automaticamente no outro cadastro.</p>
+        </div>
+        <p class="text-[11px] text-slate-500">Parceiros de sexo diferente só são mantidos sem alerta quando forem cônjuges ou familiares (ex.: filho(a) com pai/mãe). Nos outros casos, a escala mostra o botão “Trocar parceiro”.</p>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sobrenome / Família</label>
           <input type="text" id="person-family" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="ex: SILVA, BORGES">
@@ -989,7 +1015,7 @@
       role: ['ADMIN', 'ASSISTANT', 'MEMBER'].includes(person.role) ? person.role : 'MEMBER',
       allowedDays: Array.isArray(person.allowedDays) ? person.allowedDays : [...DEFAULT_DAYS],
       frequencyByDay: Object.fromEntries(Array.from({ length: 7 }, (_, day) => [day, person.frequencyByDay?.[day] || 'weekly'])),
-      sex: person.sex || '', spouseId: person.spouseId || '', secretQuestion: person.secretQuestion || '',
+      sex: person.sex || '', spouseId: person.spouseId || '', familyLinks: Array.isArray(person.familyLinks) ? person.familyLinks.filter(l=>l&&l.personId&&l.relation) : [], secretQuestion: person.secretQuestion || '',
       secretAnswer: person.secretAnswer || ''
     }));
     // Grava a lista restaurada para que ela permaneça disponível nas próximas aberturas.
@@ -1297,9 +1323,9 @@
           const hasP2Duplicate = p2Id && dailyAssignedMap[p2Id] > 1;
           const isDuplicateInSameShift = p1Id && p2Id && p1Id === p2Id;
           const hasDuplicateAlert = hasP1Duplicate || hasP2Duplicate || isDuplicateInSameShift;
-          const mixedNonSpouse = person1 && person2 && person1.sex && person2.sex && person1.sex !== person2.sex && person1.spouseId !== person2.id && person2.spouseId !== person1.id;
           const person1 = people.find(person => person.id === p1Id);
           const person2 = people.find(person => person.id === p2Id);
+          const mixedNonSpouse = person1 && person2 && person1.sex && person2.sex && person1.sex !== person2.sex && !areFamily(person1, person2);
           const safeName1 = person1 ? String(person1.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           const safeName2 = person2 ? String(person2.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           let peopleHTML = '';
@@ -1320,7 +1346,7 @@
           shiftsHTML += `<div class="shift-card ${shiftClass} border ${hasDuplicateAlert ? 'border-rose-500 ring-1 ring-rose-300' : ''} space-y-1">
             <div class="flex flex-col gap-0.5"><span class="text-[10px] font-extrabold text-slate-800">${timeLabel}</span><span class="text-[9px] font-bold text-slate-600">${shift.location}</span></div>
             ${hasDuplicateAlert ? '<div class="text-[9px] font-bold text-rose-700">⚠ Repetido no dia</div>' : ''}
-            ${mixedNonSpouse ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
+            ${mixedNonSpouse ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
             ${peopleHTML}
           </div>`;
         });
@@ -1342,9 +1368,45 @@
       if (assignedElem) assignedElem.textContent = assignedSlots;
     }
 
+    const FAMILY_RELATIONS={filho:'Filho(a) de',pai:'Pai de',mae:'Mãe de',irmao:'Irmão(ã) de',conjuge:'Cônjuge de',outro:'Familiar de'};
+    function reciprocalRelation(relation, otherPerson){
+      if(relation==='filho')return otherPerson&&otherPerson.sex==='F'?'mae':'pai';
+      if(relation==='pai'||relation==='mae')return 'filho';
+      return relation;
+    }
+    function areFamily(a,b){
+      if(!a||!b)return false;
+      if(a.spouseId===b.id||b.spouseId===a.id)return true;
+      return (a.familyLinks||[]).some(l=>l.personId===b.id)||(b.familyLinks||[]).some(l=>l.personId===a.id);
+    }
+    function familyLinksText(person){
+      const parts=[];
+      if(person.spouseId){const sp=people.find(x=>x.id===person.spouseId);if(sp)parts.push('Cônjuge de '+sp.name);}
+      (person.familyLinks||[]).forEach(l=>{const rel=people.find(x=>x.id===l.personId);if(rel&&!(l.relation==='conjuge'&&person.spouseId===l.personId))parts.push((FAMILY_RELATIONS[l.relation]||'Familiar de')+' '+rel.name);});
+      return parts;
+    }
+    let editingFamilyLinks=[];
+    function renderEditingFamilyLinks(){
+      const box=document.getElementById('person-family-links');if(!box)return;
+      box.innerHTML=editingFamilyLinks.length?editingFamilyLinks.map((l,i)=>{
+        const rel=people.find(x=>x.id===l.personId);
+        return '<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white border border-emerald-300 text-emerald-800 px-2 py-1 rounded-full">👪 '+(FAMILY_RELATIONS[l.relation]||'Familiar de')+' '+(rel?rel.name:'?')+'<button type="button" onclick="removeFamilyLink('+i+')" class="text-rose-600 font-extrabold px-1" title="Remover vínculo">✕</button></span>';
+      }).join(''):'<span class="text-[11px] text-slate-500">Nenhum vínculo familiar cadastrado.</span>';
+    }
+    function addFamilyLink(){
+      const relation=document.getElementById('person-family-relation').value;
+      const personId=document.getElementById('person-family-person').value;
+      if(!relation||!personId){alert('Escolha o vínculo (ex.: Filho(a) de) e selecione o familiar.');return;}
+      if(editingFamilyLinks.some(l=>l.personId===personId&&l.relation===relation)){alert('Esse vínculo já foi adicionado.');return;}
+      editingFamilyLinks.push({personId,relation});
+      document.getElementById('person-family-relation').value='';
+      document.getElementById('person-family-person').value='';
+      renderEditingFamilyLinks();
+    }
+    function removeFamilyLink(index){editingFamilyLinks.splice(index,1);renderEditingFamilyLinks();}
     function isMixedNonSpouse(aId,bId){
       const a=people.find(p=>p.id===aId),b=people.find(p=>p.id===bId);
-      return Boolean(a&&b&&a.sex&&b.sex&&a.sex!==b.sex&&a.spouseId!==b.id&&b.spouseId!==a.id);
+      return Boolean(a&&b&&a.sex&&b.sex&&a.sex!==b.sex&&!areFamily(a,b));
     }
     function swapPartner(dateStr,shiftId){
       if(!requireRole('ADMIN','ASSISTANT'))return;
@@ -1496,6 +1558,7 @@
           ? `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium"><i class="fa-solid fa-house-user"></i> ${person.family}</span>` 
           : '';
 
+        const familyLinksTag = familyLinksText(person).map(t=>`<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">👪 ${t}</span>`).join('');
         const accessibilityTag = person.needsSeats
           ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-wheelchair"></i> Requer Assento</span>`
           : '';
@@ -1519,6 +1582,7 @@
                   <h3 class="font-bold text-slate-800 text-sm">${person.name}</h3>
                   ${roleTag}
                   ${familyTag}
+                  ${familyLinksTag}
                   ${accessibilityTag}
                 </div>
                 <p class="text-xs text-slate-400"><i class="fa-brands fa-whatsapp text-emerald-500"></i> ${person.phone}</p>
@@ -1647,6 +1711,10 @@
           const spouseSel=document.getElementById('person-spouse');
           spouseSel.innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
           spouseSel.value=p.spouseId||'';
+          editingFamilyLinks=(p.familyLinks||[]).map(l=>({...l}));
+          document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+          document.getElementById('person-family-relation').value='';
+          renderEditingFamilyLinks();
           document.getElementById('person-needs-seats').checked = Boolean(p.needsSeats);
 
           if (deleteBtn) deleteBtn.classList.remove('hidden');
@@ -1674,6 +1742,10 @@
         document.getElementById('person-role').value = 'MEMBER';
         document.getElementById('person-sex').value='';
         document.getElementById('person-spouse').innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+        editingFamilyLinks=[];
+        document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+        document.getElementById('person-family-relation').value='';
+        renderEditingFamilyLinks();
         document.getElementById('person-needs-seats').checked = false;
         if (deleteBtn) deleteBtn.classList.add('hidden');
         
@@ -1707,6 +1779,7 @@
 
       if (confirm(`Tem certeza que deseja excluir o integrante "${p.name}"?`)) {
         people = people.filter(item => item.id !== id);
+        people.forEach(item=>{ if(item.spouseId===id)item.spouseId=''; item.familyLinks=(item.familyLinks||[]).filter(l=>l.personId!==id); });
         
         Object.keys(scheduleData).forEach(dateStr => {
           Object.keys(scheduleData[dateStr]).forEach(shiftId => {
@@ -1739,7 +1812,13 @@
       const role = document.getElementById('person-role').value || 'MEMBER';
       const family = document.getElementById('person-family').value.trim().toUpperCase();
       const sex = document.getElementById('person-sex').value;
-      const spouseId = document.getElementById('person-spouse').value;
+      let spouseId = document.getElementById('person-spouse').value;
+      const pendingRelation=document.getElementById('person-family-relation').value;
+      const pendingPerson=document.getElementById('person-family-person').value;
+      if(pendingRelation&&pendingPerson&&!editingFamilyLinks.some(l=>l.personId===pendingPerson&&l.relation===pendingRelation))editingFamilyLinks.push({personId:pendingPerson,relation:pendingRelation});
+      const familyLinks=editingFamilyLinks.map(l=>({...l}));
+      const conjugeLink=familyLinks.find(l=>l.relation==='conjuge');
+      if(!spouseId&&conjugeLink)spouseId=conjugeLink.personId;
       const needsSeats = Boolean(document.getElementById('person-needs-seats').checked);
 
       const allowedDays = [];
@@ -1764,17 +1843,27 @@
             alert('O sistema precisa manter pelo menos um administrador.');
             return;
           }
-          people[index] = { ...oldPerson, id, name, phone, maxMonthly, password, role, family, sex, spouseId, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+          people[index] = { ...oldPerson, id, name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         }
       } else {
-        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, password, role, family, sex, spouseId, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         people.push(newPerson);
       }
 
-      if(spouseId){
+      {
         const savedId=id||people[people.length-1].id;
-        const spouse=people.find(x=>x.id===spouseId);
-        if(spouse)spouse.spouseId=savedId;
+        const savedPerson=people.find(x=>x.id===savedId);
+        // limpa vínculos antigos apontando para esta pessoa e recria os recíprocos atuais
+        people.forEach(x=>{ if(x.id!==savedId){ x.familyLinks=(x.familyLinks||[]).filter(l=>l.personId!==savedId); if(x.spouseId===savedId&&x.id!==spouseId)x.spouseId=''; } });
+        if(spouseId){const spouse=people.find(x=>x.id===spouseId);if(spouse)spouse.spouseId=savedId;}
+        familyLinks.forEach(l=>{
+          const rel=people.find(x=>x.id===l.personId);if(!rel||rel.id===savedId)return;
+          rel.familyLinks=rel.familyLinks||[];
+          const rec=reciprocalRelation(l.relation,rel);
+          if(!rel.familyLinks.some(x=>x.personId===savedId&&x.relation===rec))rel.familyLinks.push({personId:savedId,relation:rec});
+          if(l.relation==='conjuge')rel.spouseId=savedId;
+        });
+        if(savedPerson&&spouseId&&!savedPerson.familyLinks.some(l=>l.personId===spouseId))savedPerson.familyLinks.push({personId:spouseId,relation:'conjuge'});
       }
       savePeopleToStorage();
       renderPeopleCards();
