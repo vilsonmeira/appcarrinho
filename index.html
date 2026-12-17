@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Carrinho de Publicação — EscalaPro 2.0</title>
   
   <!-- App Mobile & PWA Meta Tags -->
@@ -179,9 +179,75 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ===== Barra de janela (janela-v1): dividir, fechar, tela cheia, sair ===== */
+    body { padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
+    body > header { top: calc(62px + env(safe-area-inset-top, 0px)) !important; }
+    body.janela-metade { padding-top: 0 !important; }
+    body.janela-metade > header { display: none !important; }
+    #barra-janela { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); z-index: 90; display: flex; gap: 4px; background: rgba(15,23,42,.94); border: 1px solid rgba(148,163,184,.45); border-radius: 16px; padding: 4px; box-shadow: 0 8px 24px rgba(15,23,42,.35); }
+    #barra-janela button { min-width: 52px; height: 50px; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #barra-janela button:active { background: rgba(255,255,255,.25); }
+    #barra-janela button.ativo { background: #0284c7; }
+    #barra-janela .bj-icone { font-size: 19px; line-height: 1; font-weight: 700; }
+    #barra-janela .bj-rotulo { font-size: 9px; line-height: 1.1; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+    #bj-sair { background: rgba(190,18,60,.55) !important; }
+    @media (max-width: 420px) { #barra-janela button { min-width: 47px; } }
+    #tela-dividida { position: fixed; inset: 0; z-index: 80; background: #e2e8f0; display: none; flex-direction: column; padding-top: calc(66px + env(safe-area-inset-top, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    #tela-dividida.aberta { display: flex; }
+    #td-metades { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+    @media (orientation: landscape) { #td-metades { flex-direction: row; } }
+    .td-metade { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; border: 2px solid #94a3b8; }
+    .td-cabecalho { display: flex; align-items: center; gap: 6px; background: #0f172a; color: #fff; padding: 6px 8px; }
+    .td-cabecalho select { flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 0; padding: 0 8px; font-family: inherit; font-size: 14px; font-weight: 700; color: #0f172a; background: #fff; }
+    .td-fechar-metade { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: #be123c; color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .td-corpo { flex: 1; min-height: 0; position: relative; overflow: auto; background: #f1f5f9; }
+    .td-corpo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f1f5f9; }
+    .td-dia { padding: 14px; }
+    #ajuda-janela { position: fixed; inset: 0; z-index: 95; background: rgba(15,23,42,.65); display: none; align-items: center; justify-content: center; padding: 18px; }
+    #ajuda-janela.aberta { display: flex; }
+    @media print { #barra-janela, #tela-dividida, #ajuda-janela { display: none !important; } body { padding-top: 0 !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+  <!-- Barra de janela: dividir a tela, fechar, tela cheia e sair -->
+  <div id="barra-janela" class="no-print" data-version="janela-v1" role="toolbar" aria-label="Botões da janela">
+    <button type="button" id="bj-dividir" title="Dividir a tela no meio (segure para ver como dividir com outro aplicativo no Android)" aria-label="Dividir a tela no meio"><span class="bj-icone">◧</span><span class="bj-rotulo">Dividir</span></button>
+    <button type="button" id="bj-fechar" title="Fechar a metade ou janela aberta e voltar à tela inicial" aria-label="Fechar"><span class="bj-icone">✕</span><span class="bj-rotulo">Fechar</span></button>
+    <button type="button" id="bj-tela-cheia" title="Tela cheia" aria-label="Tela cheia"><span class="bj-icone" id="bj-tela-cheia-icone">⛶</span><span class="bj-rotulo" id="bj-tela-cheia-rotulo">Tela cheia</span></button>
+    <button type="button" id="bj-sair" title="Sair da conta" aria-label="Sair da conta"><span class="bj-icone">⎋</span><span class="bj-rotulo">Sair</span></button>
+  </div>
+
+  <!-- Tela dividida: duas metades, cada uma com a sua escolha -->
+  <div id="tela-dividida" class="no-print" aria-hidden="true">
+    <div id="td-metades">
+      <section class="td-metade" aria-label="Primeira metade da tela">
+        <div class="td-cabecalho">
+          <select id="td-escolha-1" aria-label="O que mostrar na primeira metade"></select>
+          <button type="button" class="td-fechar-metade" data-metade="1" title="Fechar esta metade" aria-label="Fechar esta metade">✕</button>
+        </div>
+        <div class="td-corpo" id="td-corpo-1"></div>
+      </section>
+      <section class="td-metade" aria-label="Segunda metade da tela">
+        <div class="td-cabecalho">
+          <select id="td-escolha-2" aria-label="O que mostrar na segunda metade"></select>
+          <button type="button" class="td-fechar-metade" data-metade="2" title="Fechar esta metade" aria-label="Fechar esta metade">✕</button>
+        </div>
+        <div class="td-corpo" id="td-corpo-2"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="ajuda-janela" class="no-print" role="dialog" aria-modal="true" aria-labelledby="ajuda-janela-titulo">
+    <div style="background:#fff;border-radius:18px;max-width:430px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,.4)">
+      <h2 id="ajuda-janela-titulo" style="font-size:17px;font-weight:800;color:#0f172a;margin:0 0 10px">◧ Dividir a tela</h2>
+      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Dentro do Carrinho:</strong> toque em <strong>Dividir</strong> para ver duas coisas ao mesmo tempo — por exemplo, o calendário em uma metade e as pessoas na outra. Em cada metade você escolhe o que mostrar.</p>
+      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Com outro aplicativo no Android:</strong> toque no botão de <strong>aplicativos recentes</strong> (o quadrado), toque no ícone do Carrinho no topo da janelinha e escolha <strong>Tela dividida</strong>. Depois escolha o outro aplicativo para a outra metade.</p>
+      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 14px">⛶ <strong>Tela cheia</strong> esconde as barras do navegador. ✕ <strong>Fechar</strong> fecha a metade ou janela aberta. ⎋ <strong>Sair</strong> sai da sua conta.</p>
+      <button type="button" id="ajuda-janela-ok" style="width:100%;height:46px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:15px;font-weight:800;cursor:pointer">Entendi</button>
+    </div>
+  </div>
+
 
   <!-- Header Section -->
   <header class="bg-brand-900 text-white shadow-lg no-print sticky top-0 z-30">
@@ -3167,6 +3233,221 @@
           navigator.serviceWorker.register('sw.js').catch(function () {});
         });
       }
+    })();
+  </script>
+
+  <script>
+    /* ===== Barra de janela (janela-v1) ===== */
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var metade = params.get('janela') === 'metade';
+      var barra = document.getElementById('barra-janela');
+      var dividida = document.getElementById('tela-dividida');
+      var ajuda = document.getElementById('ajuda-janela');
+      var btnDividir = document.getElementById('bj-dividir');
+      var btnFechar = document.getElementById('bj-fechar');
+      var btnTelaCheia = document.getElementById('bj-tela-cheia');
+      var btnSair = document.getElementById('bj-sair');
+
+      // Link público/individual e metades da tela dividida não mostram a barra.
+      if (metade || params.get('publico') === '1' || params.get('individual') === '1') {
+        document.body.classList.add('janela-metade');
+        if (barra) barra.style.display = 'none';
+        if (dividida) dividida.remove();
+        if (ajuda) ajuda.remove();
+        if (metade) {
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              var aba = params.get('aba') || 'portal';
+              try {
+                var pode = aba === 'portal' ? Boolean(loggedPerson)
+                  : (aba === 'people' || aba === 'messages') ? hasRole('ADMIN')
+                  : hasRole('ADMIN', 'ASSISTANT');
+                switchTab(pode ? aba : 'portal');
+              } catch (e) { try { switchTab('portal'); } catch (e2) {} }
+            }, 0);
+          });
+        }
+        return;
+      }
+
+      function escapar(t) {
+        return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function papel() { try { return loggedPerson ? currentRole() : null; } catch (e) { return null; } }
+      function demoAberta() {
+        var d = document.getElementById('demo-panel');
+        return d && !d.classList.contains('hidden');
+      }
+
+      /* ---------- Tela cheia ---------- */
+      function atualizarTelaCheia() {
+        var cheia = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        document.getElementById('bj-tela-cheia-icone').textContent = cheia ? '🗗' : '⛶';
+        document.getElementById('bj-tela-cheia-rotulo').textContent = cheia ? 'Sair tela' : 'Tela cheia';
+        btnTelaCheia.classList.toggle('ativo', cheia);
+      }
+      btnTelaCheia.addEventListener('click', function () {
+        var cheia = document.fullscreenElement || document.webkitFullscreenElement;
+        if (cheia) {
+          (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+          return;
+        }
+        var el = document.documentElement;
+        var pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (pedir) {
+          var r;
+          try { r = pedir.call(el); } catch (e) { r = null; }
+          if (r && r.catch) r.catch(function () {
+            alert('Este navegador não liberou a tela cheia aqui. Instale o aplicativo pelo botão 📲 Instalar aplicativo: ele abre em tela cheia, sem a barra do navegador.');
+          });
+        } else if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+          alert('Você já está no aplicativo instalado, em tela cheia. 🙂');
+        } else {
+          alert('Neste aparelho, instale o aplicativo (botão 📲 Instalar aplicativo, ou Compartilhar → Adicionar à Tela de Início no iPhone): ele abre em tela cheia.');
+        }
+      });
+      document.addEventListener('fullscreenchange', atualizarTelaCheia);
+      document.addEventListener('webkitfullscreenchange', atualizarTelaCheia);
+      atualizarTelaCheia();
+
+      /* ---------- Tela dividida ---------- */
+      var OPCOES = [
+        { valor: 'schedule', rotulo: '📅 Calendário / escala do mês', papeis: ['ADMIN', 'ASSISTANT'] },
+        { valor: 'dia', rotulo: '🕐 Escala de hoje', papeis: ['ADMIN', 'ASSISTANT', 'MEMBER'] },
+        { valor: 'people', rotulo: '👥 Pessoas', papeis: ['ADMIN'] },
+        { valor: 'messages', rotulo: '💬 Mensagens', papeis: ['ADMIN'] },
+        { valor: 'stats', rotulo: '📊 Resumo', papeis: ['ADMIN', 'ASSISTANT'] },
+        { valor: 'checklist', rotulo: '✅ Checklist', papeis: ['ADMIN', 'ASSISTANT'] },
+        { valor: 'portal', rotulo: '🙋 Minha escala', papeis: ['ADMIN', 'ASSISTANT', 'MEMBER'] }
+      ];
+      function opcoesPermitidas() {
+        var r = papel();
+        return OPCOES.filter(function (o) { return r && o.papeis.indexOf(r) >= 0; });
+      }
+      function montarEscolhas() {
+        var permitidas = opcoesPermitidas();
+        [1, 2].forEach(function (n) {
+          var sel = document.getElementById('td-escolha-' + n);
+          var atual = sel.value;
+          sel.innerHTML = permitidas.map(function (o) {
+            return '<option value="' + o.valor + '">' + escapar(o.rotulo) + '</option>';
+          }).join('');
+          if (permitidas.some(function (o) { return o.valor === atual; })) sel.value = atual;
+        });
+        return permitidas;
+      }
+      function htmlEscalaHoje() {
+        var hoje = new Date();
+        var chave = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+        var dados = null;
+        try {
+          if (currentYear === hoje.getFullYear() && currentMonth === hoje.getMonth()) dados = scheduleData;
+          else dados = JSON.parse(localStorage.getItem('escalapro_schedule_' + hoje.getFullYear() + '_' + hoje.getMonth()) || '{}');
+        } catch (e) { dados = {}; }
+        var doDia = (dados && dados[chave]) || {};
+        var titulo = hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+        var linhas = SHIFTS.map(function (turno) {
+          var ids = Array.isArray(doDia[turno.id]) ? doDia[turno.id].filter(Boolean) : [];
+          var nomes = ids.map(function (id) {
+            var p = people.find(function (x) { return String(x.id) === String(id); });
+            return p ? p.name : 'Integrante';
+          });
+          return '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-top:10px">'
+            + '<div style="font-weight:800;color:#0f172a">' + escapar(turno.name) + ' · ' + escapar(turno.location) + '</div>'
+            + '<div style="margin-top:4px;color:' + (nomes.length ? '#1e293b' : '#b45309') + ';font-weight:700">'
+            + (nomes.length ? escapar(nomes.join('  ·  ')) : '⚠ Sem ninguém — preencher manualmente') + '</div></div>';
+        }).join('');
+        return '<div class="td-dia"><h3 style="margin:0;font-size:17px;font-weight:800;color:#0f172a;text-transform:capitalize">🕐 Escala de hoje</h3>'
+          + '<p style="margin:2px 0 0;color:#64748b;font-size:13px;text-transform:capitalize">' + escapar(titulo) + '</p>' + linhas + '</div>';
+      }
+      function mostrarMetade(n) {
+        var sel = document.getElementById('td-escolha-' + n);
+        var corpo = document.getElementById('td-corpo-' + n);
+        var valor = sel.value;
+        if (!valor) { corpo.innerHTML = '<div class="td-dia">Entre na sua conta para usar a tela dividida.</div>'; return; }
+        if (valor === 'dia') { corpo.innerHTML = htmlEscalaHoje(); return; }
+        corpo.innerHTML = '';
+        var iframe = document.createElement('iframe');
+        iframe.title = 'Metade da tela: ' + sel.options[sel.selectedIndex].textContent;
+        iframe.src = location.pathname + '?janela=metade&aba=' + encodeURIComponent(valor);
+        corpo.appendChild(iframe);
+      }
+      function abrirDividida() {
+        if (!papel()) { alert('Entre na sua conta primeiro para dividir a tela.'); try { switchTab('portal'); } catch (e) {} return; }
+        var permitidas = montarEscolhas();
+        var sel1 = document.getElementById('td-escolha-1');
+        var sel2 = document.getElementById('td-escolha-2');
+        if (!sel1.value) sel1.value = permitidas[0].valor;
+        if (!sel2.value || sel2.value === sel1.value) {
+          var outra = permitidas.find(function (o) { return o.valor !== sel1.value; });
+          if (outra) sel2.value = outra.valor;
+        }
+        dividida.classList.add('aberta');
+        dividida.setAttribute('aria-hidden', 'false');
+        btnDividir.classList.add('ativo');
+        mostrarMetade(1);
+        mostrarMetade(2);
+      }
+      function fecharDividida() {
+        dividida.classList.remove('aberta');
+        dividida.setAttribute('aria-hidden', 'true');
+        btnDividir.classList.remove('ativo');
+        document.getElementById('td-corpo-1').innerHTML = '';
+        document.getElementById('td-corpo-2').innerHTML = '';
+      }
+      var segurarTimer = null, segurou = false;
+      btnDividir.addEventListener('pointerdown', function () {
+        segurou = false;
+        segurarTimer = setTimeout(function () { segurou = true; ajuda.classList.add('aberta'); }, 650);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+        btnDividir.addEventListener(ev, function () { clearTimeout(segurarTimer); });
+      });
+      btnDividir.addEventListener('contextmenu', function (e) { e.preventDefault(); ajuda.classList.add('aberta'); });
+      btnDividir.addEventListener('click', function () {
+        if (segurou) { segurou = false; return; }
+        if (dividida.classList.contains('aberta')) fecharDividida(); else abrirDividida();
+      });
+      document.getElementById('ajuda-janela-ok').addEventListener('click', function () { ajuda.classList.remove('aberta'); });
+      ajuda.addEventListener('click', function (e) { if (e.target === ajuda) ajuda.classList.remove('aberta'); });
+      [1, 2].forEach(function (n) {
+        document.getElementById('td-escolha-' + n).addEventListener('change', function () { mostrarMetade(n); });
+      });
+      document.querySelectorAll('.td-fechar-metade').forEach(function (b) {
+        b.addEventListener('click', fecharDividida);
+      });
+
+      /* ---------- Fechar ---------- */
+      btnFechar.addEventListener('click', function () {
+        if (ajuda.classList.contains('aberta')) { ajuda.classList.remove('aberta'); return; }
+        if (dividida.classList.contains('aberta')) { fecharDividida(); return; }
+        var modalAberto = ['person-modal', 'mass-whatsapp-modal', 'individual-summary-modal']
+          .map(function (id) { return document.getElementById(id); })
+          .find(function (m) { return m && !m.classList.contains('hidden'); });
+        if (modalAberto) { modalAberto.classList.add('hidden'); return; }
+        var painelInstalar = document.getElementById('painel-instalar-app');
+        if (painelInstalar && !painelInstalar.classList.contains('hidden')) { painelInstalar.classList.add('hidden'); return; }
+        if (demoAberta()) { try { sairDemonstracao(); } catch (e) {} return; }
+        try { switchTab(papel() && papel() !== 'MEMBER' ? 'schedule' : 'portal'); } catch (e) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ---------- Sair da conta ---------- */
+      btnSair.addEventListener('click', function () {
+        if (demoAberta()) {
+          if (confirm('Sair da demonstração e voltar para a tela de login?')) { fecharDividida(); try { sairDemonstracao(); } catch (e) {} }
+          return;
+        }
+        if (!papel()) { try { switchTab('portal'); } catch (e) {} alert('Você já está na tela de login.'); return; }
+        if (confirm('Sair da sua conta e voltar para a tela de login?')) {
+          fecharDividida();
+          try { handlePortalLogout(); } catch (e) {}
+          window.scrollTo({ top: 0 });
+        }
+      });
     })();
   </script>
   <div id="a4-print-sheet" data-pdf-version="a4-1-pagina-v2" aria-hidden="true"></div>
