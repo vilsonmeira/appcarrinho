@@ -299,6 +299,33 @@
       .cal-zoom-scroll { overflow:visible !important; }
       .cal-zoom-grade { width:100% !important; }
     }
+
+    /* ===== Zoom de tela toda do calendário (zoom-calendario-v3) =====
+       Amplia nos dois sentidos, igual zoom de página/foto: colunas mais
+       largas, cartões mais altos e letras maiores na mesma proporção. */
+    .cal-zoom-scroll { max-height:78vh; overflow:auto !important; }
+    .cal-zoom-grade { width:calc(100% * var(--cal-zoom)) !important; zoom:var(--cal-zoom); }
+    @supports not (zoom: 1) {
+      .cal-zoom-grade { width:calc(100% * var(--cal-zoom)) !important; }
+    }
+    #calendar-days-container .calendar-weekday,
+    #demo-calendar .demo-semana,
+    .ind-grade .ind-semana { overflow-wrap:normal !important; word-break:normal !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #calendar-days-container .shift-card span,
+    #demo-calendar .demo-nomes, #demo-calendar .demo-turno-rotulo { overflow-wrap:normal !important; word-break:normal !important; }
+    @media print {
+      .cal-zoom-scroll { max-height:none !important; }
+      .cal-zoom-grade { zoom:1 !important; width:100% !important; }
+    }
+    /* Visões Dia / Semana / Mês (zoom-calendario-v3) */
+    .visao-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; max-width:100%; margin:4px 0; }
+    .visao-toolbar button { min-height:48px; padding:0 18px; border:2px solid #0284c7; border-radius:14px; background:#fff; color:#0369a1; font-family:inherit; font-size:16px; font-weight:900; cursor:pointer; touch-action:manipulation; }
+    .visao-toolbar button.visao-ativa { background:#0284c7; color:#fff; }
+    .visao-toolbar .visao-nav { min-width:52px; padding:0 10px; font-size:22px; }
+    .visao-toolbar .visao-rotulo { font-size:14px; font-weight:900; color:#0f172a; min-width:110px; text-align:center; }
+    #calendar-days-container.visao-dia, #demo-calendar.visao-dia, .ind-grade.visao-dia { grid-template-columns:1fr !important; }
+    .cal-zoom-grade.visao-dia .day-card, .cal-zoom-grade.visao-dia .demo-dia, .cal-zoom-grade.visao-dia .ind-dia { min-height:0; }
+    @media print { .visao-toolbar { display:none !important; } .cal-zoom-grade > * { display:revert !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
@@ -522,7 +549,7 @@
           </div>
         </div>
 
-        <div id="zoom-calendario" class="no-print zoom-toolbar" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_cal_zoom_v2" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário">
+        <div id="zoom-calendario" class="no-print zoom-toolbar" data-version="zoom-calendario-v3" data-cal-zoom data-zoom-chave="escalapro_cal_zoom_v3" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário">
           <span class="zoom-rotulo">🔍 Zoom do calendário</span>
           <button type="button" data-zoom-menos id="zoom-cal-menos" title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
           <span id="zoom-cal-nivel" class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>
@@ -756,7 +783,7 @@
             <span class="rounded-full bg-rose-100 text-rose-800 px-2 py-1">Ter, Sáb, Dom e feriados sem tarde</span>
           </div>
 
-          <div class="zoom-toolbar no-print" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_demo_zoom_v2" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário da demonstração">
+          <div class="zoom-toolbar no-print" data-version="zoom-calendario-v3" data-cal-zoom data-zoom-chave="escalapro_demo_zoom_v3" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário da demonstração">
             <span class="zoom-rotulo">🔍 Zoom do calendário</span>
             <button type="button" data-zoom-menos title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
             <span class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>
@@ -1771,7 +1798,7 @@
       const subtitle = document.getElementById('calendar-month-subtitle');
       if (subtitle) subtitle.textContent = `Programação do Carrinho — ${monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1)}`;
 
-      const weekdayNames = ['DOMINGO', 'SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO'];
+      const weekdayNames = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
       weekdayNames.forEach(name => {
         const heading = document.createElement('div');
         heading.className = 'calendar-weekday';
@@ -3230,7 +3257,7 @@
       const days=new Date(currentYear,currentMonth+1,0).getDate();
       const byDay={};shifts.forEach(s=>{const d=Number(s.date.slice(8,10));(byDay[d]=byDay[d]||[]).push(s)});
       let html='<div class="ind-titulo">'+name+' — '+monthName+'</div>'
-        +'<div class="zoom-toolbar no-print" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_ind_zoom_v2" data-zoom-padrao-celular="1.75" role="toolbar" aria-label="Zoom do calendário individual">'
+        +'<div class="zoom-toolbar no-print" data-version="zoom-calendario-v3" data-cal-zoom data-zoom-chave="escalapro_ind_zoom_v3" data-zoom-padrao-celular="1.75" role="toolbar" aria-label="Zoom do calendário individual">'
         +'<span class="zoom-rotulo">🔍 Zoom do calendário</span>'
         +'<button type="button" data-zoom-menos title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>'
         +'<span class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>'
@@ -3241,7 +3268,7 @@
         +DAY_ABBR.map(d=>'<div class="ind-semana">'+d+'</div>').join('');
       for(let i=0;i<first;i++)html+='<div></div>';
       for(let d=1;d<=days;d++){
-        if(!byDay[d]){html+='<div class="ind-dia ind-dia-vazio"></div>';continue}
+        if(!byDay[d]){html+='<div class="ind-dia ind-dia-vazio"><div class="ind-dia-num" style="color:#94a3b8">'+d+'</div></div>';continue}
         html+='<div class="ind-dia ind-dia-escalado">'
           +'<div class="ind-dia-num">'+d+'</div>'
           +byDay[d].map(s=>'<div class="ind-turno"><b>'+s.shift+'</b><br>'+s.location
@@ -5254,7 +5281,7 @@
   </script>
   <div id="a4-print-sheet" data-pdf-version="a4-1-pagina-v2" aria-hidden="true"></div>
   <script>
-  /* ===== Zoom em todos os calendários: botões, pinça, toque duplo e Normal (zoom-calendario-v2) ===== */
+  /* ===== Zoom de tela toda em todos os calendários: botões, pinça, toque duplo e Normal (zoom-calendario-v3) ===== */
   (function () {
     var MIN = 0.6, MAX = 3;
     function limitar(z) { return Math.min(MAX, Math.max(MIN, z)); }
@@ -5269,16 +5296,16 @@
       var btnNormal = barra.querySelector('[data-zoom-normal]');
       if (!rolagem || !grade || !nivel || !btnMenos || !btnMais || !btnNormal) return;
       barra.dataset.zoomPronto = '1';
-      var chave = barra.dataset.zoomChave || 'escalapro_cal_zoom_v2';
+      var chave = barra.dataset.zoomChave || 'escalapro_cal_zoom_v3';
       var padraoCelular = parseFloat(barra.dataset.zoomPadraoCelular) || 2;
       var salvo = parseFloat(localStorage.getItem(chave));
       // Abertura legível no celular; Normal (100%) mostra o mês inteiro.
-      var zoom = limitar(salvo || (window.innerWidth <= 640 ? padraoCelular : 1));
+      var zoom = limitar(window.innerWidth <= 640 ? Math.max(salvo || 0, padraoCelular) : (salvo || 1)); // abertura sempre legível no celular
       function aplicar(novo, centro) {
         var anterior = zoom;
         zoom = limitar(novo);
         grade.style.setProperty('--cal-zoom', zoom);
-        grade.style.setProperty('--cal-font', Math.min(2.2, Math.max(0.85, 0.55 + zoom * 0.55)));
+        grade.style.setProperty('--cal-font', ('zoom' in grade.style) ? 1 : zoom);
         nivel.textContent = Math.round(zoom * 100) + '%';
         btnMenos.disabled = zoom <= MIN + 0.001;
         btnMais.disabled = zoom >= MAX - 0.001;
@@ -5325,7 +5352,84 @@
       ['touchend', 'touchcancel'].forEach(function (ev) {
         rolagem.addEventListener(ev, function () { pinca = null; }, { passive: true });
       });
+      /* ===== Visões Dia / Semana / Mês ===== */
+      var visao = 'mes', posSel = -1;
+      var barraVisao = document.createElement('div');
+      barraVisao.className = 'visao-toolbar no-print';
+      barraVisao.setAttribute('role', 'toolbar');
+      barraVisao.setAttribute('aria-label', 'Visão da escala: dia, semana ou mês');
+      barraVisao.innerHTML =
+        '<button type="button" data-visao="dia">📅 Dia</button>' +
+        '<button type="button" data-visao="semana">🗓️ Semana</button>' +
+        '<button type="button" data-visao="mes" class="visao-ativa">📆 Mês</button>' +
+        '<button type="button" class="visao-nav" data-visao-ant aria-label="Anterior">‹</button>' +
+        '<span class="visao-rotulo" data-visao-rotulo>Mês inteiro</span>' +
+        '<button type="button" class="visao-nav" data-visao-prox aria-label="Próximo">›</button>';
+      barra.parentNode.insertBefore(barraVisao, barra);
+      function celulas() { return Array.prototype.slice.call(grade.children, 7); }
+      function numeroDia(cel) {
+        if (!cel) return null;
+        var num = cel.querySelector('.demo-dia-num, .ind-dia-num');
+        var m = (cel.textContent || '').match(/DIA\s*(\d{1,2})/) || (num ? num.textContent.trim().match(/^(\d{1,2})/) : null) || (cel.textContent || '').trim().match(/^(\d{1,2})(?=\s|07h)/);
+        return m ? parseInt(m[1], 10) : null;
+      }
+      function posicaoHoje(cels) {
+        var hoje = new Date().getDate();
+        for (var i = 0; i < cels.length; i++) if (numeroDia(cels[i]) === hoje) return i;
+        for (var j = 0; j < cels.length; j++) if (numeroDia(cels[j])) return j;
+        return 0;
+      }
+      function aplicarVisao() {
+        var cels = celulas();
+        if (!cels.length) return;
+        if (posSel < 0 || posSel >= cels.length || !numeroDia(cels[posSel])) posSel = posicaoHoje(cels);
+        var inicioSemana = Math.floor(posSel / 7) * 7;
+        Array.prototype.forEach.call(grade.children, function (el, i) {
+          var mostrar = true;
+          if (visao === 'dia') mostrar = (i === posSel + 7);
+          else if (visao === 'semana') mostrar = (i < 7) || (i - 7 >= inicioSemana && i - 7 < inicioSemana + 7);
+          el.style.display = mostrar ? '' : 'none';
+        });
+        grade.classList.toggle('visao-dia', visao === 'dia');
+        barraVisao.querySelectorAll('[data-visao]').forEach(function (b) {
+          b.classList.toggle('visao-ativa', b.dataset.visao === visao);
+        });
+        var rotulo = barraVisao.querySelector('[data-visao-rotulo]');
+        var dia = numeroDia(cels[posSel]);
+        rotulo.textContent = visao === 'dia' ? ('Dia ' + dia)
+          : visao === 'semana' ? ('Semana do dia ' + (numeroDia(cels[inicioSemana]) || dia))
+          : 'Mês inteiro';
+        rolagem.scrollLeft = 0; rolagem.scrollTop = 0;
+      }
+      function trocarVisao(nova) {
+        visao = nova;
+        // Letras acompanham: dia em letras grandes, semana legível, mês inteiro ampliado.
+        if (window.innerWidth <= 640) {
+          if (visao === 'dia') aplicar(1.15);
+          else if (visao === 'semana') aplicar(Math.max(zoom, 1.75));
+          else aplicar(Math.max(zoom, padraoCelular));
+        }
+        aplicarVisao();
+      }
+      barraVisao.querySelectorAll('[data-visao]').forEach(function (b) {
+        b.addEventListener('click', function () { trocarVisao(b.dataset.visao); });
+      });
+      function navegar(delta) {
+        if (visao === 'mes') {
+          if (grade.id !== 'demo-calendar' && typeof window.changeMonth === 'function') window.changeMonth(delta);
+          return;
+        }
+        var cels = celulas(), passo = visao === 'semana' ? 7 : 1, nova = posSel + delta * passo;
+        while (nova >= 0 && nova < cels.length && !numeroDia(cels[nova])) nova += delta;
+        if (nova < 0 || nova >= cels.length) return;
+        posSel = nova; aplicarVisao();
+      }
+      barraVisao.querySelector('[data-visao-ant]').addEventListener('click', function () { navegar(-1); });
+      barraVisao.querySelector('[data-visao-prox]').addEventListener('click', function () { navegar(1); });
+      // Calendário remontado (troca de mês/gerar escala): reaplica a visão.
+      new MutationObserver(function () { aplicarVisao(); }).observe(grade, { childList: true });
       aplicar(zoom);
+      aplicarVisao();
     }
     window.inicializarZoomCalendarios = function (raiz) {
       var escopo = raiz && raiz.querySelectorAll ? raiz : document;
