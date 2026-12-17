@@ -624,18 +624,14 @@
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <h2 class="text-lg font-bold text-slate-800">Área Exclusiva do Integrante</h2>
-          <p class="text-xs text-slate-500">Entre pelo celular cadastrado ou selecione seu nome, com sua senha própria, sua digital cadastrada ou, no primeiro acesso, o número do seu celular cadastrado</p>
+          <p class="text-xs text-slate-500">Entre somente pelo celular cadastrado. Seu nome só aparece depois que o número for reconhecido; depois use sua senha própria, sua digital cadastrada ou, no primeiro acesso, o número do seu celular cadastrado</p>
         </div>
 
         <form onsubmit="handlePortalLogin(event)" class="space-y-3">
-          <div data-version="login-celular-lembretes-v1">
+          <div data-version="login-sem-lista-v1">
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">📱 Entrar pelo celular cadastrado</label>
             <input type="tel" id="portal-phone-input" inputmode="tel" autocomplete="tel" oninput="identificarPorCelular()" placeholder="Digite só o número do seu celular (com DDD)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
-            <p id="portal-phone-status" class="text-[11px] text-slate-500 mt-1">Digitando o celular cadastrado, o sistema identifica você automaticamente. Depois é só colocar sua senha própria (ou a digital). Se preferir, selecione o nome abaixo.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ou selecione seu Nome</label>
-            <select id="portal-user-select" onchange="atualizarStatusBiometriaLogin()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></select>
+            <p id="portal-phone-status" class="text-[11px] text-slate-500 mt-1">Digite seu celular cadastrado: o sistema identifica você e só então mostra seu nome. Depois é só colocar sua senha própria (ou a digital).</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
@@ -653,7 +649,7 @@
             Entrar como teste (7 dias grátis)
           </button>
           <p id="demo-trial-status" class="text-[11px] text-slate-500 text-center">Conheça o sistema com dados de exemplo, sem alterar os dados reais.</p>
-          <p class="text-[11px] text-slate-400 text-center">Também funciona selecionando TESTE (demonstração) e usando a senha teste. Integrantes e administrador entram normalmente acima, sem bloqueio.</p>
+          <p class="text-[11px] text-slate-400 text-center">Integrantes e administrador entram pelo celular cadastrado acima, sem bloqueio.</p>
         </div>
         <div class="border-t border-slate-100 pt-3 text-center">
           <button type="button" onclick="showPasswordRecovery()" class="text-xs font-semibold text-brand-700 hover:underline">Esqueci minha senha</button>
@@ -2749,14 +2745,13 @@
       sendIndividualWhatsApp(p, userShifts);
     }
 
+    /* login-sem-lista-v1: sem lista de nomes na entrada (proteção).
+       O integrante só é identificado pelo celular cadastrado. */
+    let loginIdentificadoId = '';
     function populatePortalDropdown() {
-      const select = document.getElementById('portal-user-select');
-      if (!select) return;
-      select.innerHTML = '<option value="">-- Escolha seu nome --</option>';
-      [...people].sort((a,b) => a.name.localeCompare(b.name)).forEach(p => {
-        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-      });
-      select.innerHTML += '<option value="__teste__">TESTE (demonstração)</option>';
+      // Mantido por compatibilidade: não coloca nomes na tela de entrada.
+      if (loginIdentificadoId && !people.some(p => p.id === loginIdentificadoId)) loginIdentificadoId = '';
+      atualizarStatusBiometriaLogin();
     }
 
     /* ===== Senha própria (8+), digital e senha temporária no WhatsApp (senha-digital-v1) =====
@@ -2918,7 +2913,7 @@
       if(!el)return;
       if(!biometriaSuportada()){el.textContent='Este celular/navegador não suporta digital no aplicativo web (WebAuthn). Use sua senha.';return;}
       const cred=loggedPerson?credencialBiometria(loggedPerson.id):null;
-      el.textContent=cred?'✅ Digital cadastrada neste aparelho. Na tela de entrada, selecione seu nome e toque em “Entrar com a digital”.':'Nenhuma digital cadastrada neste aparelho ainda.';
+      el.textContent=cred?'✅ Digital cadastrada neste aparelho. Na tela de entrada, digite seu celular cadastrado e toque em “Entrar com a digital”.':'Nenhuma digital cadastrada neste aparelho ainda.';
     }
     function atualizarStatusBiometriaLogin(){
       const el=document.getElementById('biometria-login-status');
@@ -2929,9 +2924,9 @@
         btn.classList.add('opacity-60'); return;
       }
       btn.classList.remove('opacity-60');
-      const pId=document.getElementById('portal-user-select')?.value;
+      const pId=loginIdentificadoId;
       el.textContent=(pId&&credencialBiometria(pId))
-        ?'✅ Digital cadastrada neste aparelho para o nome selecionado.'
+        ?'✅ Digital cadastrada neste aparelho para o integrante identificado pelo celular.'
         :'A digital vale só no aparelho onde foi cadastrada, depois de entrar com a senha e tocar em “Minha senha”. Nem todo celular/navegador suporta; a senha continua valendo.';
     }
     async function cadastrarDigital(){
@@ -2951,7 +2946,7 @@
         if(!cred)throw new Error('cancelado');
         localStorage.setItem(biometriaKey(loggedPerson.id),JSON.stringify({credentialId:bytesToBase64Url(new Uint8Array(cred.rawId)),createdAt:new Date().toISOString()}));
         atualizarStatusBiometria(); atualizarStatusBiometriaLogin();
-        alert('Digital cadastrada neste aparelho! Da próxima vez, selecione seu nome e toque em “Entrar com a digital”.');
+        alert('Digital cadastrada neste aparelho! Da próxima vez, digite seu celular cadastrado e toque em “Entrar com a digital”.');
       }catch(e){
         alert('Não foi possível cadastrar a digital neste aparelho. Verifique se o celular tem digital/biometria ativada e tente de novo. Sua senha continua valendo.');
       }
@@ -2964,7 +2959,7 @@
     }
     async function entrarComDigital(){
       const p=pessoaDoLogin();
-      if(!p){alert('Digite seu celular cadastrado ou selecione seu nome antes de usar a digital.');return;}
+      if(!p){alert('Digite seu celular cadastrado antes de usar a digital.');return;}
       if(!biometriaSuportada()){alert('Este celular/navegador não suporta digital no aplicativo web. Entre com sua senha.');return;}
       const saved=credencialBiometria(p.id);
       if(!saved?.credentialId){alert('Nenhuma digital cadastrada neste aparelho para '+p.name+'. Entre com a senha, abra “Minha senha” e cadastre a digital.');return;}
@@ -2998,7 +2993,7 @@
 
     async function gerarSenhaTemporariaWhatsApp(){
       const p=pessoaDoLogin();
-      if(!p){alert('Digite seu celular cadastrado ou selecione seu nome antes de gerar a senha temporária.');return;}
+      if(!p){alert('Digite seu celular cadastrado antes de gerar a senha temporária.');return;}
       let phone=phoneDigitsOf(p);
       if(!phone){alert('Não há WhatsApp cadastrado para este integrante. Peça ajuda ao administrador.');return;}
       if(!phone.startsWith('55'))phone='55'+phone;
@@ -3014,7 +3009,7 @@
       delete p.password;
       savePeopleToStorage();
       const validade=new Date(p.tempPasswordExpiresAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-      const msg='Olá, '+p.name+'! Sua senha temporária do Carrinho de Publicação é: '+temp+'\nEla vale por '+TEMP_PASSWORD_MINUTES+' minutos (até '+validade+') e só pode ser usada uma vez.\nAbra o aplicativo, selecione seu nome, entre com essa senha e crie sua senha própria de 8+ caracteres. Não compartilhe esta mensagem.';
+      const msg='Olá, '+p.name+'! Sua senha temporária do Carrinho de Publicação é: '+temp+'\nEla vale por '+TEMP_PASSWORD_MINUTES+' minutos (até '+validade+') e só pode ser usada uma vez.\nAbra o aplicativo, digite seu celular cadastrado, entre com essa senha e crie sua senha própria de 8+ caracteres. Não compartilhe esta mensagem.';
       const link=document.getElementById('temp-password-wa-link');
       link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
       document.getElementById('temp-password-wa-info').textContent='Senha temporária gerada para o WhatsApp cadastrado de '+p.name+', válida até '+validade+'. Toque no botão verde e depois em enviar no WhatsApp.';
@@ -3024,7 +3019,7 @@
     function loadSecretQuestion() {
       const p = pessoaDoLogin();
       if (!p) {
-        alert('Digite seu celular cadastrado ou selecione seu nome antes de continuar.');
+        alert('Digite seu celular cadastrado antes de continuar.');
         return;
       }
       if (!p.secretQuestion || !(p.secretAnswerHash || p.secretAnswer)) {
@@ -3096,14 +3091,9 @@
     async function handlePortalLogin(e) {
       e.preventDefault();
       const phoneInput = document.getElementById('portal-phone-input');
-      if (phoneInput && phoneInput.value.trim() && !identificarPorCelular() && encontrarPorCelular(phoneInput.value).length !== 1) {
-        const errCel=document.getElementById('login-error');
-        if(errCel){errCel.textContent='Celular não identificado no cadastro. Confira o número com DDD ou selecione seu nome.';errCel.classList.remove('hidden');}
-        return;
-      }
-      const pId = document.getElementById('portal-user-select').value;
       const pass = document.getElementById('portal-password-input').value.trim();
-      if (pId === '__teste__') {
+      // Demonstração continua pelo botão; teste/teste também funciona sem lista de nomes.
+      if (normalizarCelular(phoneInput?.value) === 'teste' || phoneInput?.value.trim().toLowerCase() === 'teste') {
         if (pass.toLowerCase() === 'teste') { entrarComoTeste(); }
         else {
           const errTeste = document.getElementById('login-error');
@@ -3111,15 +3101,26 @@
         }
         return;
       }
-      const p = people.find(item => item.id === pId);
-      const check = p ? await verifyPersonPassword(p,pass) : {ok:false};
+      const candidatos = phoneInput ? encontrarPorCelular(phoneInput.value) : [];
+      if (!candidatos.length) {
+        identificarPorCelular();
+        const errCel=document.getElementById('login-error');
+        if(errCel){errCel.textContent='Celular não identificado. Confira o número com DDD. Por proteção, os nomes dos integrantes não são mostrados.';errCel.classList.remove('hidden');}
+        return;
+      }
+      // Celular compartilhado por mais de um cadastro: a senha decide, sem mostrar nomes.
+      let p = null; let check = {ok:false};
+      for (const cand of candidatos) {
+        const tentativa = await verifyPersonPassword(cand, pass);
+        if (tentativa.ok) { p = cand; check = tentativa; break; }
+      }
       if (p && check.ok) {
         document.getElementById('portal-password-input').value='';
         completePortalLogin(p,check.kind);
       } else {
         const err=document.getElementById('login-error');
-        if(err){err.textContent='Nome ou senha incorretos. Use sua senha própria, a digital cadastrada neste aparelho ou, se ainda não criou senha, seu celular cadastrado. Esqueceu? Toque em “Esqueci minha senha”.';err.classList.remove('hidden');}
-        alert("Senha incorreta ou integrante não selecionado!");
+        if(err){err.textContent='Celular ou senha incorretos. Use sua senha própria, a digital cadastrada neste aparelho ou, se ainda não criou senha, seu celular cadastrado. Esqueceu? Toque em “Esqueci minha senha”.';err.classList.remove('hidden');}
+        alert("Celular ou senha incorretos!");
       }
     }
 
@@ -3138,6 +3139,7 @@
       document.getElementById('minha-disponibilidade-panel')?.classList.add('hidden');
       dispDraft={unavailable:[],vacations:[]};
       document.getElementById('portal-password-input').value = '';
+      const telSair=document.getElementById('portal-phone-input'); if(telSair)telSair.value=''; loginIdentificadoId=''; identificarPorCelular();
       applyRolePermissions();
       atualizarStatusBiometriaLogin();
       switchTab('portal');
@@ -3250,32 +3252,37 @@
       const status = document.getElementById('portal-phone-status');
       if (!input || !status) return null;
       const bruto = input.value.trim();
-      if (!bruto) { status.textContent = 'Digitando o celular cadastrado, o sistema identifica você automaticamente. Depois é só colocar sua senha própria (ou a digital). Se preferir, selecione o nome abaixo.'; return null; }
+      if (!bruto) { loginIdentificadoId=''; atualizarStatusBiometriaLogin(); status.textContent = 'Digite seu celular cadastrado: o sistema identifica você e só então mostra seu nome. Depois é só colocar sua senha própria (ou a digital).'; return null; }
       const achados = encontrarPorCelular(bruto);
       if (achados.length === 1) {
-        const select = document.getElementById('portal-user-select');
-        if (select) { select.value = achados[0].id; atualizarStatusBiometriaLogin(); }
+        loginIdentificadoId = achados[0].id; atualizarStatusBiometriaLogin();
         status.textContent = '✅ Integrante identificado: ' + achados[0].name + '. Agora coloque sua senha própria ou toque em entrar com a digital.';
         return achados[0];
       }
+      loginIdentificadoId=''; atualizarStatusBiometriaLogin();
       if (achados.length > 1) {
-        status.textContent = '⚠️ Esse celular está cadastrado para mais de um integrante. Selecione seu nome abaixo para entrar.';
+        // Sem revelar nomes: a senha (ou a digital cadastrada) identifica a pessoa.
+        status.textContent = '✅ Celular reconhecido. Coloque sua senha própria ou toque em entrar com a digital.';
         return null;
       }
       status.textContent = normalizarCelular(bruto).length >= 10
-        ? '❌ Celular não encontrado no cadastro. Confira o número com DDD ou selecione seu nome abaixo.'
+        ? '❌ Celular não encontrado. Confira o número com DDD.'
         : 'Continue digitando o celular com DDD…';
       return null;
     }
     function pessoaDoLogin(){
       const phoneInput = document.getElementById('portal-phone-input');
-      if (phoneInput && phoneInput.value.trim()) {
-        const achado = identificarPorCelular();
-        if (achado) return achado;
-        if (encontrarPorCelular(phoneInput.value).length !== 1) return null;
+      if (!phoneInput || !phoneInput.value.trim()) return null;
+      const achado = identificarPorCelular();
+      if (achado) return achado;
+      const candidatos = encontrarPorCelular(phoneInput.value);
+      if (candidatos.length > 1) {
+        // Celular compartilhado: só resolve sem mostrar nomes se um único
+        // cadastro tiver digital neste aparelho; senão, entrar com a senha.
+        const comDigital = candidatos.filter(c => credencialBiometria(c.id)?.credentialId);
+        if (comDigital.length === 1) return comDigital[0];
       }
-      const pId = document.getElementById('portal-user-select')?.value;
-      return people.find(item => item.id === pId) || null;
+      return null;
     }
 
     function designacoesDaPessoa(personId){
