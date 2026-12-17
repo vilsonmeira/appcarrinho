@@ -677,15 +677,25 @@
   </div>
 
   <!-- MODAL: ADD / EDIT PERSON -->
-  <div id="person-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+  <div id="person-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center hidden p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-100 my-8">
-      <div class="bg-brand-900 text-white px-5 py-4 flex justify-between items-center">
+      <div class="bg-brand-900 text-white px-5 py-4 flex justify-between items-center sticky top-0 z-20">
         <h3 id="modal-person-title" class="font-bold text-base">Novo Integrante</h3>
         <button onclick="closePersonModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
       <form id="person-form" onsubmit="savePerson(event)" class="p-5 space-y-4">
         <input type="hidden" id="person-id">
+        <div class="rounded-xl border border-brand-200 bg-brand-50 p-3">
+          <div class="text-xs font-bold text-brand-900 uppercase">Cadastro completo no editar</div>
+          <p class="text-[11px] text-brand-800 mt-1">Role a tela para ver e alterar todas as funções anteriores e as novas. Nada é apagado ao salvar.</p>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="document.getElementById('edit-section-basic').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Dados e acesso</button>
+            <button type="button" onclick="document.getElementById('edit-section-family').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Família e parceiros</button>
+            <button type="button" onclick="document.getElementById('edit-section-availability').scrollIntoView({behavior:'smooth',block:'start'})" class="px-2.5 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-bold text-brand-800">Disponibilidade</button>
+          </div>
+        </div>
+        <h4 id="edit-section-basic" class="text-sm font-extrabold text-slate-800 pt-1">1. Dados, acesso e situação</h4>
         
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome Completo</label>
@@ -697,17 +707,29 @@
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Telefone / WhatsApp</label>
             <input type="text" id="person-phone" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="+55(11)99999-9999">
           </div>
-          <div class="col-span-2 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
-            <div class="text-xs font-bold text-indigo-900">Frequência de participação</div>
-            <p class="text-[11px] text-indigo-800 mt-1">Defina a frequência separadamente em cada dia da semana, logo abaixo. O antigo limite mensal deixa de controlar a escala automática.</p>
-            <input type="hidden" id="person-max-limit" value="99">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Limite mensal anterior</label>
+            <input type="number" id="person-max-limit" min="0" max="99" step="1" inputmode="numeric" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="Ex.: 3">
+            <p class="text-[10px] text-slate-500 mt-1">Campo do cadastro anterior, salvo normalmente. A frequência por dia, abaixo, continua controlando a escala automática.</p>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Situação do integrante</label>
+            <select id="person-active" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+              <option value="active">✅ Ativo — pode ser escalado</option>
+              <option value="inactive">⏸️ Inativo — não escalar</option>
+            </select>
+            <p class="text-[10px] text-slate-500 mt-1">Inativo continua cadastrado e com histórico, mas não entra na escala automática nem na escolha manual.</p>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
-            <input type="password" autocomplete="new-password" id="person-password" required value="1234" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="Senha do portal">
+            <div class="flex gap-1.5">
+              <input type="password" autocomplete="new-password" id="person-password" required value="1234" class="min-w-0 flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500" placeholder="Senha do portal">
+              <button type="button" onclick="togglePersonPassword()" title="Mostrar ou ocultar senha" class="px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">👁️</button>
+            </div>
+            <button type="button" onclick="usePhoneAsPassword()" class="mt-1.5 text-[11px] font-bold text-brand-700 underline">Usar o celular cadastrado como senha</button>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nível de Acesso / Perfil</label>
@@ -735,6 +757,7 @@
           <p class="text-[11px] text-amber-800">A resposta é usada para redefinir a senha. Evite respostas fáceis de adivinhar.</p>
         </div>
 
+        <h4 id="edit-section-family" class="text-sm font-extrabold text-slate-800 pt-1">2. Sexo, cônjuge, família e parceiros</h4>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sexo</label>
@@ -806,83 +829,84 @@
           <p class="text-[11px] text-slate-600 mt-2">A PRAÇA é o único local com acessibilidade PCD. Ao marcar esta opção, o sistema só poderá escalar este integrante no horário da Praça (07h às 09h).</p>
         </div>
 
+        <h4 id="edit-section-availability" class="text-sm font-extrabold text-slate-800 pt-1">3. Sobrenome, acessibilidade e disponibilidade</h4>
         <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-3">
           <div>
             <label class="block text-xs font-bold text-indigo-900 uppercase">Disponibilidade semanal por horário</label>
             <p class="text-[11px] text-indigo-800 mt-1">Marque os horários permitidos e escolha a frequência de participação de cada dia. A configuração vale para todos os horários marcados naquele dia.</p>
           </div>
           <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-[66px_104px_repeat(3,minmax(0,1fr))] gap-1.5 items-center px-1 text-[9px] font-bold uppercase tracking-wide text-indigo-900">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-1.5 items-center px-1 text-[9px] font-bold uppercase tracking-wide text-indigo-900">
               <span>Dia</span><span>Frequência</span><span class="text-center">07h–09h</span><span class="text-center">09h–11h</span><span class="text-center">16h–18h</span>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Domingo</label>
               <select id="freq-0" aria-label="Frequência Domingo" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-0-M1" onchange="syncDayAvailability(0)" aria-label="Domingo 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-0-M2" onchange="syncDayAvailability(0)" aria-label="Domingo 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-0-T1" onchange="syncDayAvailability(0)" aria-label="Domingo 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-0-M1" onchange="syncDayAvailability(0)" aria-label="Domingo 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-0-M2" onchange="syncDayAvailability(0)" aria-label="Domingo 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-0-T1" onchange="syncDayAvailability(0)" aria-label="Domingo 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Segunda</label>
               <select id="freq-1" aria-label="Frequência Segunda" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-1-M1" onchange="syncDayAvailability(1)" aria-label="Segunda 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-1-M2" onchange="syncDayAvailability(1)" aria-label="Segunda 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-1-T1" onchange="syncDayAvailability(1)" aria-label="Segunda 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-1-M1" onchange="syncDayAvailability(1)" aria-label="Segunda 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-1-M2" onchange="syncDayAvailability(1)" aria-label="Segunda 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-1-T1" onchange="syncDayAvailability(1)" aria-label="Segunda 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Terça</label>
               <select id="freq-2" aria-label="Frequência Terça" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-2-M1" onchange="syncDayAvailability(2)" aria-label="Terça 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-2-M2" onchange="syncDayAvailability(2)" aria-label="Terça 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-2-T1" onchange="syncDayAvailability(2)" aria-label="Terça 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-2-M1" onchange="syncDayAvailability(2)" aria-label="Terça 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-2-M2" onchange="syncDayAvailability(2)" aria-label="Terça 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-2-T1" onchange="syncDayAvailability(2)" aria-label="Terça 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Quarta</label>
               <select id="freq-3" aria-label="Frequência Quarta" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-3-M1" onchange="syncDayAvailability(3)" aria-label="Quarta 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-3-M2" onchange="syncDayAvailability(3)" aria-label="Quarta 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-3-T1" onchange="syncDayAvailability(3)" aria-label="Quarta 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-3-M1" onchange="syncDayAvailability(3)" aria-label="Quarta 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-3-M2" onchange="syncDayAvailability(3)" aria-label="Quarta 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-3-T1" onchange="syncDayAvailability(3)" aria-label="Quarta 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Quinta</label>
               <select id="freq-4" aria-label="Frequência Quinta" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-4-M1" onchange="syncDayAvailability(4)" aria-label="Quinta 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-4-M2" onchange="syncDayAvailability(4)" aria-label="Quinta 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-4-T1" onchange="syncDayAvailability(4)" aria-label="Quinta 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-4-M1" onchange="syncDayAvailability(4)" aria-label="Quinta 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-4-M2" onchange="syncDayAvailability(4)" aria-label="Quinta 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-4-T1" onchange="syncDayAvailability(4)" aria-label="Quinta 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Sexta</label>
               <select id="freq-5" aria-label="Frequência Sexta" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-5-M1" onchange="syncDayAvailability(5)" aria-label="Sexta 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-5-M2" onchange="syncDayAvailability(5)" aria-label="Sexta 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-5-T1" onchange="syncDayAvailability(5)" aria-label="Sexta 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-5-M1" onchange="syncDayAvailability(5)" aria-label="Sexta 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-5-M2" onchange="syncDayAvailability(5)" aria-label="Sexta 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-5-T1" onchange="syncDayAvailability(5)" aria-label="Sexta 16 às 18"></label>
             </div>
-            <div class="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
+            <div class="grid grid-cols-[58px_88px_repeat(3,minmax(0,1fr))] gap-2 items-center rounded-lg bg-white border border-indigo-100 px-2 py-2">
               <label class="font-bold text-slate-700">Sábado</label>
               <select id="freq-6" aria-label="Frequência Sábado" class="min-w-0 w-full text-[10px] px-1 py-1.5 rounded-lg border border-slate-200 bg-white">
                 <option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="none">Não escalar</option>
               </select>
-              <label class="text-center"><input type="checkbox" id="avail-6-M1" onchange="syncDayAvailability(6)" aria-label="Sábado 07 às 09"></label>
-              <label class="text-center"><input type="checkbox" id="avail-6-M2" onchange="syncDayAvailability(6)" aria-label="Sábado 09 às 11"></label>
-              <label class="text-center"><input type="checkbox" id="avail-6-T1" onchange="syncDayAvailability(6)" aria-label="Sábado 16 às 18"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-6-M1" onchange="syncDayAvailability(6)" aria-label="Sábado 07 às 09"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-6-M2" onchange="syncDayAvailability(6)" aria-label="Sábado 09 às 11"></label>
+              <label class="text-center"><input type="checkbox" class="w-5 h-5" id="avail-6-T1" onchange="syncDayAvailability(6)" aria-label="Sábado 16 às 18"></label>
             </div>
           </div>
           <p class="text-[10px] text-indigo-800">A disponibilidade será usada automaticamente na geração da escala e na validação de alterações manuais.</p>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+        <div class="pt-3 pb-1 border-t border-slate-100 flex justify-between items-center sticky bottom-0 bg-white z-20">
           <button type="button" id="delete-person-btn" onclick="deletePerson()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 transition hidden flex items-center gap-1.5">
             <i class="fa-solid fa-trash-can"></i> Excluir Integrante
           </button>
@@ -1029,7 +1053,7 @@
       role: ['ADMIN', 'ASSISTANT', 'MEMBER'].includes(person.role) ? person.role : 'MEMBER',
       allowedDays: Array.isArray(person.allowedDays) ? person.allowedDays : [...DEFAULT_DAYS],
       frequencyByDay: Object.fromEntries(Array.from({ length: 7 }, (_, day) => [day, person.frequencyByDay?.[day] || 'weekly'])),
-      sex: person.sex || '', spouseId: person.spouseId || '', familyLinks: Array.isArray(person.familyLinks) ? person.familyLinks.filter(l=>l&&l.personId&&l.relation) : [], preferredPartnerIds: Array.isArray(person.preferredPartnerIds) ? person.preferredPartnerIds.slice(0,5) : [], avoidPartnerIds: Array.isArray(person.avoidPartnerIds) ? person.avoidPartnerIds : [], secretQuestion: person.secretQuestion || '',
+      active: person.active !== false, sex: person.sex || '', spouseId: person.spouseId || '', familyLinks: Array.isArray(person.familyLinks) ? person.familyLinks.filter(l=>l&&l.personId&&l.relation) : [], preferredPartnerIds: Array.isArray(person.preferredPartnerIds) ? person.preferredPartnerIds.slice(0,5) : [], avoidPartnerIds: Array.isArray(person.avoidPartnerIds) ? person.avoidPartnerIds : [], secretQuestion: person.secretQuestion || '',
       secretAnswer: person.secretAnswer || ''
     }));
     // Grava a lista restaurada para que ela permaneça disponível nas próximas aberturas.
@@ -1384,6 +1408,9 @@
       if (assignedElem) assignedElem.textContent = assignedSlots;
     }
 
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function togglePersonPassword(){const el=document.getElementById('person-password');if(el)el.type=el.type==='password'?'text':'password';}
+    function usePhoneAsPassword(){const digits=String(document.getElementById('person-phone')?.value||'').replace(/\D/g,'');if(!digits){alert('Informe primeiro o telefone / WhatsApp.');return;}document.getElementById('person-password').value=digits;alert('Senha preenchida com o número do celular cadastrado. Toque em Salvar Integrante para confirmar.');}
     const FAMILY_RELATIONS={filho:'Filho(a) de',pai:'Pai de',mae:'Mãe de',irmao:'Irmão(ã) de',conjuge:'Cônjuge de',outro:'Familiar de'};
     function reciprocalRelation(relation, otherPerson){
       if(relation==='filho')return otherPerson&&otherPerson.sex==='F'?'mae':'pai';
@@ -1406,7 +1433,7 @@
       const box=document.getElementById('person-family-links');if(!box)return;
       box.innerHTML=editingFamilyLinks.length?editingFamilyLinks.map((l,i)=>{
         const rel=people.find(x=>x.id===l.personId);
-        return '<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white border border-emerald-300 text-emerald-800 px-2 py-1 rounded-full">👪 '+(FAMILY_RELATIONS[l.relation]||'Familiar de')+' '+(rel?rel.name:'?')+'<button type="button" onclick="removeFamilyLink('+i+')" class="text-rose-600 font-extrabold px-1" title="Remover vínculo">✕</button></span>';
+        return '<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white border border-emerald-300 text-emerald-800 px-2 py-1 rounded-full">👪 '+(FAMILY_RELATIONS[l.relation]||'Familiar de')+' '+escapeHtml(rel?rel.name:'?')+'<button type="button" onclick="removeFamilyLink('+i+')" class="text-rose-600 font-extrabold px-1" title="Remover vínculo">✕</button></span>';
       }).join(''):'<span class="text-[11px] text-slate-500">Nenhum vínculo familiar cadastrado.</span>';
     }
     function addFamilyLink(){
@@ -1508,6 +1535,7 @@
           )
         );
         if (!person) { alert('Integrante não encontrado.'); renderCalendar(); return; }
+        if (person.active === false) { alert('Este integrante está inativo. Ative o cadastro em Pessoas → Editar para poder escalar.'); renderCalendar(); return; }
         if (newPersonId === otherSlotId) { alert('A mesma pessoa não pode ocupar as duas vagas do mesmo horário.'); renderCalendar(); return; }
         if (alreadyToday) { alert('Este integrante já está escalado em outro horário neste dia.'); renderCalendar(); return; }
         if (!(person.allowedDays || DEFAULT_DAYS).includes(dayOfWeek) || (person.availability && !(person.availability[dayOfWeek] || []).includes(shiftId))) { alert('Este integrante não está disponível neste dia da semana/horário.'); renderCalendar(); return; }
@@ -1554,7 +1582,7 @@
               const dueByFrequency = isPersonDueOnDate(p, date);
               const notAssignedToday = !assignedToday.has(p.id);
               const seatRequirementMet = !p.needsSeats || shift.hasSeats;
-              return allowed && dueByFrequency && notAssignedToday && seatRequirementMet;
+              return p.active !== false && allowed && dueByFrequency && notAssignedToday && seatRequirementMet;
             });
 
             const chosenPair = pickBalancedPairByAvailability(availablePeople, counts);
@@ -1614,6 +1642,7 @@
         const avoidNames=(person.avoidPartnerIds||[]).map(id=>people.find(x=>x.id===id)?.name).filter(Boolean);
         const partnerTags=(prefNames.length?`<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold">⭐ Prefere: ${prefNames.join(', ')}</span>`:'')+(avoidNames.length?`<span class="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">🚫 Evitar: ${avoidNames.join(', ')}</span>`:'');
         const familyLinksTag = familyLinksText(person).map(t=>`<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">👪 ${t}</span>`).join('');
+        const activeTag = person.active===false ? `<span class="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">⏸️ Inativo</span>` : `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">✅ Ativo</span>`;
         const accessibilityTag = person.needsSeats
           ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold"><i class="fa-solid fa-wheelchair"></i> Requer Assento</span>`
           : '';
@@ -1640,17 +1669,22 @@
                   ${familyLinksTag}
                   ${partnerTags}
                   ${accessibilityTag}
+                  ${activeTag}
                 </div>
                 <p class="text-xs text-slate-400"><i class="fa-brands fa-whatsapp text-emerald-500"></i> ${person.phone}</p>
               </div>
             </div>
-            <button onclick="openPersonModal('${person.id}')" class="text-slate-400 hover:text-brand-600 p-1 transition"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button onclick="openPersonModal('${person.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-bold transition"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
           </div>
 
           <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
             <div class="flex justify-between text-slate-600">
               <span>Frequência:</span>
               <span class="font-medium text-brand-700 max-w-[210px] text-right">${DAY_ABBR.map((day, index) => (person.availability?.[index] || []).length ? `${day}: ${frequencyLabel(person.frequencyByDay?.[index] || 'weekly')}` : null).filter(Boolean).join(' · ') || 'Não configurada'}</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Limite mensal anterior:</span>
+              <span class="font-medium text-brand-700">${person.maxMonthly ?? 'Não informado'}</span>
             </div>
             <div class="flex justify-between text-slate-600">
               <span>Dias Permitidos:</span>
@@ -1757,18 +1791,22 @@
           document.getElementById('person-id').value = p.id;
           document.getElementById('person-name').value = p.name || '';
           document.getElementById('person-phone').value = p.phone || '';
-          document.getElementById('person-max-limit').value = p.maxMonthly || 3;
+          document.getElementById('person-max-limit').value = p.maxMonthly ?? 3;
           document.getElementById('person-password').value = p.password || '1234';
-          document.getElementById('person-secret-question').value = p.secretQuestion || '';
+          const secretQuestionSelect=document.getElementById('person-secret-question');
+          if(p.secretQuestion&&![...secretQuestionSelect.options].some(o=>o.value===p.secretQuestion)){const opt=document.createElement('option');opt.value=p.secretQuestion;opt.textContent=p.secretQuestion;secretQuestionSelect.appendChild(opt);}
+          secretQuestionSelect.value = p.secretQuestion || '';
           document.getElementById('person-secret-answer').value = p.secretAnswer || '';
+          document.getElementById('person-active').value = p.active===false ? 'inactive' : 'active';
+          document.getElementById('person-password').type='password';
           document.getElementById('person-role').value = p.role || 'MEMBER';
           document.getElementById('person-family').value = p.family || '';
           document.getElementById('person-sex').value = p.sex || '';
           const spouseSel=document.getElementById('person-spouse');
-          spouseSel.innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+          spouseSel.innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');
           spouseSel.value=p.spouseId||'';
           editingFamilyLinks=(p.familyLinks||[]).map(l=>({...l}));
-          document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+          document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.filter(x=>x.id!==p.id).map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');
           document.getElementById('person-family-relation').value='';
           renderEditingFamilyLinks();
           editingPersonId=p.id; editingPreferredIds=[...(p.preferredPartnerIds||[])].slice(0,5); editingAvoidIds=[...(p.avoidPartnerIds||[])];
@@ -1795,14 +1833,20 @@
       } else {
         document.getElementById('modal-person-title').textContent = "Novo Integrante";
         document.getElementById('person-id').value = '';
+        document.getElementById('person-name').value = '';
+        document.getElementById('person-phone').value = '';
+        document.getElementById('person-family').value = '';
+        document.getElementById('person-max-limit').value = '3';
+        document.getElementById('person-active').value = 'active';
+        document.getElementById('person-password').type='password';
         document.getElementById('person-password').value = '1234';
         document.getElementById('person-secret-question').value = '';
         document.getElementById('person-secret-answer').value = '';
         document.getElementById('person-role').value = 'MEMBER';
         document.getElementById('person-sex').value='';
-        document.getElementById('person-spouse').innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+        document.getElementById('person-spouse').innerHTML='<option value="">Sem cônjuge cadastrado</option>'+people.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');
         editingFamilyLinks=[];
-        document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+        document.getElementById('person-family-person').innerHTML='<option value="">Selecione a pessoa</option>'+people.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');
         document.getElementById('person-family-relation').value='';
         renderEditingFamilyLinks();
         editingPersonId=''; editingPreferredIds=[]; editingAvoidIds=[];
@@ -1821,6 +1865,7 @@
       }
 
       modal.classList.remove('hidden');
+      modal.scrollTop=0;
     }
 
     function closePersonModal() {
@@ -1867,7 +1912,8 @@
       const id = document.getElementById('person-id').value;
       const name = document.getElementById('person-name').value.trim().toUpperCase();
       const phone = document.getElementById('person-phone').value.trim();
-      const maxMonthly = parseInt(document.getElementById('person-max-limit').value) || 3;
+      const maxMonthlyRaw=parseInt(document.getElementById('person-max-limit').value,10); const maxMonthly=Number.isFinite(maxMonthlyRaw)?Math.min(99,Math.max(0,maxMonthlyRaw)):3;
+      const active=document.getElementById('person-active').value!=='inactive';
       const password = document.getElementById('person-password').value.trim() || '1234';
       const secretQuestion = document.getElementById('person-secret-question').value;
       const secretAnswer = document.getElementById('person-secret-answer').value.trim();
@@ -1907,10 +1953,10 @@
             alert('O sistema precisa manter pelo menos um administrador.');
             return;
           }
-          people[index] = { ...oldPerson, id, name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+          people[index] = { ...oldPerson, id, name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         }
       } else {
-        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
+        const newPerson = { id: Date.now().toString(), name, phone, maxMonthly, active, password, role, family, sex, spouseId, familyLinks, preferredPartnerIds, avoidPartnerIds, needsSeats, allowedDays, availability, frequencyByDay, secretQuestion, secretAnswer };
         people.push(newPerson);
       }
 
@@ -2831,6 +2877,6 @@
       }
     }
   </script>
-<!-- EscalaPro atualizado: checklist, parceiro, solicitação/aprovação de local e disponibilidade por turno/dia -->
+<!-- EscalaPro atualizado: editar pessoas com cadastro completo anterior + família, preferidos e evitar -->
 </body>
 </html>
