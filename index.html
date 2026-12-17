@@ -241,6 +241,47 @@
       .cart-illustration img { width: 72px !important; height: 72px !important; }
     }
     @media print { #zoom-calendario { display: none !important; } #calendar-days-container { width: 100% !important; } }
+
+    /* ===== Zoom em todos os calendários (zoom-calendario-v2) ===== */
+    .zoom-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; max-width:100%; }
+    .zoom-toolbar .zoom-rotulo { font-size:12px; font-weight:800; color:#334155; margin-right:2px; }
+    .zoom-toolbar button { min-width:46px; height:44px; padding:0 12px; border:1px solid #cbd5e1; border-radius:12px; background:#f1f5f9; color:#0f172a; font-family:inherit; font-size:18px; font-weight:900; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    .zoom-toolbar button:active { background:#bae6fd; }
+    .zoom-toolbar button:disabled { opacity:.4; cursor:default; }
+    .zoom-toolbar .zoom-nivel { min-width:58px; text-align:center; font-size:14px; font-weight:900; color:#0369a1; }
+    .zoom-toolbar .zoom-normal { font-size:13px !important; }
+    .zoom-toolbar .zoom-dica { font-size:11px; color:#64748b; font-weight:600; }
+    .cal-zoom-scroll { max-width:100%; min-width:0; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-x pan-y; border-radius:12px; }
+    .cal-zoom-grade { --cal-zoom:1; --cal-font:1; width:calc(100% * var(--cal-zoom)); min-width:0; max-width:none; }
+    #calendar-days-container .day-card, #calendar-days-container .shift-card { overflow:hidden; }
+    #calendar-days-container .shift-card span { overflow-wrap:anywhere; }
+    /* nomes não quebram letra por letra */
+    #calendar-days-container .shift-person-name, #demo-calendar .demo-nomes, .ind-grade .ind-turno { overflow-wrap:normal; word-break:normal; hyphens:none; }
+    #calendar-days-container .shift-card .text-\[10px\] { font-size:calc(10px * var(--cal-font)) !important; }
+    #calendar-days-container .shift-card .text-\[9px\] { font-size:calc(9px * var(--cal-font)) !important; }
+    /* demonstração */
+    #demo-calendar { display:grid; gap:8px; grid-template-columns:repeat(7,minmax(0,1fr)) !important; }
+    #demo-calendar .demo-semana { font-size:calc(10px * var(--cal-font)) !important; overflow-wrap:anywhere; }
+    #demo-calendar .demo-dia-num { font-size:calc(12px * var(--cal-font)) !important; }
+    #demo-calendar .demo-turno-rotulo { font-size:calc(9px * var(--cal-font)) !important; }
+    #demo-calendar .demo-nomes { font-size:calc(10px * var(--cal-font)) !important; line-height:1.35; }
+    #demo-calendar .demo-dia { min-height:calc(86px * var(--cal-font)); min-width:0; overflow:hidden; }
+    #demo-calendar .demo-nomes, #demo-calendar .demo-turno-rotulo { overflow-wrap:anywhere; }
+    #calendar-days-container .shift-card > div > span { display:block; }
+    /* individual */
+    .ind-grade { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+    .ind-grade .ind-semana { text-align:center; font-size:calc(10px * var(--cal-font)); font-weight:800; color:#64748b; overflow-wrap:anywhere; }
+    .ind-grade .ind-dia { min-height:calc(64px * var(--cal-font)); border-radius:8px; min-width:0; }
+    .ind-grade .ind-dia-vazio { background:#f8fafc; }
+    .ind-grade .ind-dia-escalado { border:2px solid #0284c7; padding:4px; background:#eff6ff; }
+    .ind-grade .ind-dia-num { font-weight:900; font-size:calc(13px * var(--cal-font)); }
+    .ind-grade .ind-turno { font-size:calc(9px * var(--cal-font)); line-height:1.35; }
+    .ind-titulo { text-align:center; font-weight:700; text-transform:capitalize; margin-bottom:8px; }
+    @media print {
+      .zoom-toolbar { display:none !important; }
+      .cal-zoom-scroll { overflow:visible !important; }
+      .cal-zoom-grade { width:100% !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
@@ -442,16 +483,16 @@
           </div>
         </div>
 
-        <div id="zoom-calendario" class="no-print" data-version="zoom-calendario-v1" role="toolbar" aria-label="Zoom do calendário">
+        <div id="zoom-calendario" class="no-print zoom-toolbar" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_cal_zoom_v2" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário">
           <span class="zoom-rotulo">🔍 Zoom do calendário</span>
-          <button type="button" id="zoom-cal-menos" title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
-          <span id="zoom-cal-nivel" aria-live="polite">100%</span>
-          <button type="button" id="zoom-cal-mais" title="Ampliar o calendário" aria-label="Ampliar o calendário">+</button>
-          <button type="button" id="zoom-cal-normal" title="Voltar ao tamanho normal, cabendo na tela" aria-label="Voltar ao tamanho normal">⤢ Normal</button>
+          <button type="button" data-zoom-menos id="zoom-cal-menos" title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
+          <span id="zoom-cal-nivel" class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>
+          <button type="button" data-zoom-mais id="zoom-cal-mais" title="Ampliar o calendário" aria-label="Ampliar o calendário">+</button>
+          <button type="button" data-zoom-normal class="zoom-normal" id="zoom-cal-normal" title="Voltar ao tamanho normal, cabendo na tela" aria-label="Voltar ao tamanho normal">⤢ Normal</button>
           <span class="zoom-dica">ou faça pinça com dois dedos no calendário</span>
         </div>
-        <div class="calendar-scroll overflow-x-auto">
-          <div id="calendar-days-container" class="grid gap-2"></div>
+        <div class="calendar-scroll cal-zoom-scroll overflow-x-auto" data-zoom-rolagem>
+          <div id="calendar-days-container" class="grid gap-2 cal-zoom-grade" data-zoom-grade></div>
         </div>
         <div class="flex flex-wrap gap-2 pt-2 text-[10px] font-semibold text-slate-600 calendar-legend">
           <span class="rounded-full bg-sky-100 text-sky-800 px-2 py-1">PRAÇA</span>
@@ -663,8 +704,16 @@
             <span class="rounded-full bg-rose-100 text-rose-800 px-2 py-1">Ter, Sáb, Dom e feriados sem tarde</span>
           </div>
 
-          <div class="overflow-x-auto">
-            <div id="demo-calendar" class="grid gap-2" style="grid-template-columns:repeat(7,minmax(130px,1fr))"></div>
+          <div class="zoom-toolbar no-print" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_demo_zoom_v2" data-zoom-padrao-celular="2" role="toolbar" aria-label="Zoom do calendário da demonstração">
+            <span class="zoom-rotulo">🔍 Zoom do calendário</span>
+            <button type="button" data-zoom-menos title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>
+            <span class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>
+            <button type="button" data-zoom-mais title="Ampliar o calendário" aria-label="Ampliar o calendário">+</button>
+            <button type="button" data-zoom-normal class="zoom-normal" title="Voltar ao tamanho normal, vendo o mês inteiro" aria-label="Voltar ao tamanho normal">⤢ Normal</button>
+            <span class="zoom-dica">ou faça pinça com dois dedos no calendário</span>
+          </div>
+          <div class="cal-zoom-scroll" data-zoom-rolagem>
+            <div id="demo-calendar" class="grid gap-2 cal-zoom-grade" data-zoom-grade></div>
           </div>
           <p id="demo-summary" class="text-xs text-slate-500 font-medium"></p>
           <div>
@@ -1396,7 +1445,7 @@
             +'<p style="text-align:center;font-size:12px;color:#64748b;margin-bottom:12px">Calendário individual — somente os dias escalados aparecem</p>'
             +individualCalendarHtml(payload.name,payload.shifts||[])
             +'<div style="text-align:center;margin-top:14px"><button onclick="window.print()" style="background:#334155;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">Imprimir / salvar em PDF</button></div>';
-          document.getElementById('tab-schedule').prepend(box);
+          document.getElementById('tab-schedule').prepend(box);if(window.inicializarZoomCalendarios)window.inicializarZoomCalendarios(box);
           document.getElementById('schedule-export-target').style.display='none';
         }catch(e){}
       }
@@ -3028,23 +3077,30 @@
       const first=new Date(currentYear,currentMonth,1).getDay();
       const days=new Date(currentYear,currentMonth+1,0).getDate();
       const byDay={};shifts.forEach(s=>{const d=Number(s.date.slice(8,10));(byDay[d]=byDay[d]||[]).push(s)});
-      let html='<div class="text-center font-bold capitalize mb-2">'+name+' — '+monthName+'</div>'
-        +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'
-        +DAY_ABBR.map(d=>'<div style="text-align:center;font-size:10px;font-weight:800;color:#64748b">'+d+'</div>').join('');
+      let html='<div class="ind-titulo">'+name+' — '+monthName+'</div>'
+        +'<div class="zoom-toolbar no-print" data-version="zoom-calendario-v2" data-cal-zoom data-zoom-chave="escalapro_ind_zoom_v2" data-zoom-padrao-celular="1.75" role="toolbar" aria-label="Zoom do calendário individual">'
+        +'<span class="zoom-rotulo">🔍 Zoom do calendário</span>'
+        +'<button type="button" data-zoom-menos title="Diminuir o calendário" aria-label="Diminuir o calendário">−</button>'
+        +'<span class="zoom-nivel" data-zoom-nivel aria-live="polite">100%</span>'
+        +'<button type="button" data-zoom-mais title="Ampliar o calendário" aria-label="Ampliar o calendário">+</button>'
+        +'<button type="button" data-zoom-normal class="zoom-normal" title="Voltar ao tamanho normal, vendo o mês inteiro" aria-label="Voltar ao tamanho normal">⤢ Normal</button>'
+        +'<span class="zoom-dica">ou faça pinça com dois dedos no calendário</span></div>'
+        +'<div class="cal-zoom-scroll" data-zoom-rolagem><div class="ind-grade cal-zoom-grade" data-zoom-grade>'
+        +DAY_ABBR.map(d=>'<div class="ind-semana">'+d+'</div>').join('');
       for(let i=0;i<first;i++)html+='<div></div>';
       for(let d=1;d<=days;d++){
-        if(!byDay[d]){html+='<div style="min-height:64px;border-radius:8px;background:#f8fafc"></div>';continue}
-        html+='<div style="min-height:64px;border:2px solid #0284c7;border-radius:8px;padding:4px;background:#eff6ff">'
-          +'<div style="font-weight:900;font-size:13px">'+d+'</div>'
-          +byDay[d].map(s=>'<div style="font-size:9px;line-height:1.3"><b>'+s.shift+'</b><br>'+s.location
+        if(!byDay[d]){html+='<div class="ind-dia ind-dia-vazio"></div>';continue}
+        html+='<div class="ind-dia ind-dia-escalado">'
+          +'<div class="ind-dia-num">'+d+'</div>'
+          +byDay[d].map(s=>'<div class="ind-turno"><b>'+s.shift+'</b><br>'+s.location
             +(s.partners.length?'<br>Com: '+s.partners.join(', '):'')+'</div>').join('<hr style="margin:3px 0">')
           +'</div>';
       }
-      return html+'</div>';
+      return html+'</div></div>';
     }
     function renderIndividualCalendar(){
       const el=document.getElementById('individual-calendar');
-      if(el&&loggedPerson)el.innerHTML=individualCalendarHtml(loggedPerson.name,myShiftsData(loggedPerson.id));
+      if(el&&loggedPerson){el.innerHTML=individualCalendarHtml(loggedPerson.name,myShiftsData(loggedPerson.id));if(window.inicializarZoomCalendarios)window.inicializarZoomCalendarios(el);}
     }
     async function shareIndividualLink(){
       if(!loggedPerson)return;
@@ -3708,7 +3764,7 @@
       if (display) display.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
       const shiftLabel = { M1: '07h-09h PRAÇA', M2: '09h-11h DROGASIL', T1: '16h-18h REAL MIX' };
       const shiftColor = { M1: 'bg-sky-50 border-sky-200', M2: 'bg-amber-50 border-amber-200', T1: 'bg-emerald-50 border-emerald-200' };
-      let html = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'].map(d => `<div class="text-center text-[10px] font-extrabold text-slate-500 py-1">${d}</div>`).join('');
+      let html = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'].map(d => `<div class="demo-semana text-center text-[10px] font-extrabold text-slate-500 py-1">${d}</div>`).join('');
       const firstDay = new Date(demoYear, demoMonth, 1).getDay();
       for (let i = 0; i < firstDay; i++) html += '<div></div>';
       const daysInMonth = new Date(demoYear, demoMonth + 1, 0).getDate();
@@ -3717,13 +3773,13 @@
         const date = new Date(demoYear, demoMonth, d);
         const dateStr = `${demoYear}-${String(demoMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayShifts = demoSchedule[dateStr] || {};
-        html += `<div class="border ${isHoliday(date) ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white'} rounded-xl p-1.5 space-y-1 min-h-[86px]">`;
-        html += `<div class="text-xs font-extrabold text-slate-700">${d}${isHoliday(date) ? ' <span class="text-[9px] text-rose-600">FERIADO</span>' : ''}</div>`;
+        html += `<div class="demo-dia border ${isHoliday(date) ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white'} rounded-xl p-1.5 space-y-1 min-h-[86px]">`;
+        html += `<div class="demo-dia-num text-xs font-extrabold text-slate-700">${d}${isHoliday(date) ? ' <span class="text-[9px] text-rose-600">FERIADO</span>' : ''}</div>`;
         SHIFTS.forEach(shift => {
           const pair = dayShifts[shift.id];
           if (!Array.isArray(pair)) return;
           assignments += pair.length;
-          html += `<div class="border ${shiftColor[shift.id]} rounded-lg px-1.5 py-1"><div class="text-[9px] font-extrabold text-slate-500">${shiftLabel[shift.id]}</div><div class="text-[10px] font-semibold text-slate-700 leading-tight">${pair.join(' + ')}</div></div>`;
+          html += `<div class="border ${shiftColor[shift.id]} rounded-lg px-1.5 py-1"><div class="demo-turno-rotulo text-[9px] font-extrabold text-slate-500">${shiftLabel[shift.id]}</div><div class="demo-nomes text-[10px] font-semibold text-slate-700 leading-tight">${pair.join(' + ')}</div></div>`;
         });
         html += '</div>';
       }
@@ -4075,70 +4131,85 @@
   </script>
   <div id="a4-print-sheet" data-pdf-version="a4-1-pagina-v2" aria-hidden="true"></div>
   <script>
-  /* ===== Zoom do calendário: botões, pinça e voltar ao normal (zoom-calendario-v1) ===== */
+  /* ===== Zoom em todos os calendários: botões, pinça, toque duplo e Normal (zoom-calendario-v2) ===== */
   (function () {
-    var rolagem = document.querySelector('.calendar-scroll');
-    var grade = document.getElementById('calendar-days-container');
-    var nivel = document.getElementById('zoom-cal-nivel');
-    var btnMenos = document.getElementById('zoom-cal-menos');
-    var btnMais = document.getElementById('zoom-cal-mais');
-    var btnNormal = document.getElementById('zoom-cal-normal');
-    if (!rolagem || !grade || !nivel || !btnMenos || !btnMais || !btnNormal) return;
     var MIN = 0.6, MAX = 3;
     function limitar(z) { return Math.min(MAX, Math.max(MIN, z)); }
-    var zoom = limitar(parseFloat(localStorage.getItem('escalapro_cal_zoom')) || 1);
-    function aplicar(novo, centro) {
-      var anterior = zoom;
-      zoom = limitar(novo);
-      grade.style.setProperty('--cal-zoom', zoom);
-      grade.style.setProperty('--cal-font', Math.min(2.2, Math.max(0.85, 0.55 + zoom * 0.55)));
-      nivel.textContent = Math.round(zoom * 100) + '%';
-      btnMenos.disabled = zoom <= MIN + 0.001;
-      btnMais.disabled = zoom >= MAX - 0.001;
-      try { localStorage.setItem('escalapro_cal_zoom', String(zoom)); } catch (e) {}
-      if (centro && anterior !== zoom) {
-        var razao = zoom / anterior;
-        rolagem.scrollLeft = (rolagem.scrollLeft + centro.x) * razao - centro.x;
-        rolagem.scrollTop = (rolagem.scrollTop + centro.y) * razao - centro.y;
+    function inicializarUm(barra) {
+      if (!barra || barra.dataset.zoomPronto === '1') return;
+      var caixa = barra.parentElement;
+      var rolagem = caixa ? caixa.querySelector('[data-zoom-rolagem]') : null;
+      var grade = rolagem ? rolagem.querySelector('[data-zoom-grade]') : null;
+      var nivel = barra.querySelector('[data-zoom-nivel]');
+      var btnMenos = barra.querySelector('[data-zoom-menos]');
+      var btnMais = barra.querySelector('[data-zoom-mais]');
+      var btnNormal = barra.querySelector('[data-zoom-normal]');
+      if (!rolagem || !grade || !nivel || !btnMenos || !btnMais || !btnNormal) return;
+      barra.dataset.zoomPronto = '1';
+      var chave = barra.dataset.zoomChave || 'escalapro_cal_zoom_v2';
+      var padraoCelular = parseFloat(barra.dataset.zoomPadraoCelular) || 2;
+      var salvo = parseFloat(localStorage.getItem(chave));
+      // Abertura legível no celular; Normal (100%) mostra o mês inteiro.
+      var zoom = limitar(salvo || (window.innerWidth <= 640 ? padraoCelular : 1));
+      function aplicar(novo, centro) {
+        var anterior = zoom;
+        zoom = limitar(novo);
+        grade.style.setProperty('--cal-zoom', zoom);
+        grade.style.setProperty('--cal-font', Math.min(2.2, Math.max(0.85, 0.55 + zoom * 0.55)));
+        nivel.textContent = Math.round(zoom * 100) + '%';
+        btnMenos.disabled = zoom <= MIN + 0.001;
+        btnMais.disabled = zoom >= MAX - 0.001;
+        try { localStorage.setItem(chave, String(zoom)); } catch (e) {}
+        if (centro && anterior !== zoom) {
+          var razao = zoom / anterior;
+          rolagem.scrollLeft = (rolagem.scrollLeft + centro.x) * razao - centro.x;
+          rolagem.scrollTop = (rolagem.scrollTop + centro.y) * razao - centro.y;
+        }
       }
+      function centroDaTela() { return { x: rolagem.clientWidth / 2, y: rolagem.clientHeight / 2 }; }
+      btnMais.addEventListener('click', function () { aplicar(zoom * 1.25, centroDaTela()); });
+      btnMenos.addEventListener('click', function () { aplicar(zoom / 1.25, centroDaTela()); });
+      btnNormal.addEventListener('click', function () { aplicar(1); rolagem.scrollLeft = 0; rolagem.scrollTop = 0; });
+      rolagem.addEventListener('dblclick', function (e) {
+        var r = rolagem.getBoundingClientRect();
+        aplicar(zoom > 1.05 ? 1 : 2, { x: e.clientX - r.left, y: e.clientY - r.top });
+      });
+      rolagem.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        var r = rolagem.getBoundingClientRect();
+        aplicar(zoom * (e.deltaY < 0 ? 1.1 : 0.9), { x: e.clientX - r.left, y: e.clientY - r.top });
+      }, { passive: false });
+      var pinca = null;
+      function distancia(t) {
+        var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+      rolagem.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 2) { pinca = null; return; }
+        var r = rolagem.getBoundingClientRect();
+        pinca = {
+          dist0: distancia(e.touches), zoom0: zoom,
+          centro: { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left,
+                    y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }
+        };
+      }, { passive: true });
+      rolagem.addEventListener('touchmove', function (e) {
+        if (!pinca || e.touches.length !== 2) return;
+        e.preventDefault();
+        aplicar(pinca.zoom0 * distancia(e.touches) / pinca.dist0, pinca.centro);
+      }, { passive: false });
+      ['touchend', 'touchcancel'].forEach(function (ev) {
+        rolagem.addEventListener(ev, function () { pinca = null; }, { passive: true });
+      });
+      aplicar(zoom);
     }
-    function centroDaTela() { return { x: rolagem.clientWidth / 2, y: rolagem.clientHeight / 2 }; }
-    btnMais.addEventListener('click', function () { aplicar(zoom * 1.25, centroDaTela()); });
-    btnMenos.addEventListener('click', function () { aplicar(zoom / 1.25, centroDaTela()); });
-    btnNormal.addEventListener('click', function () { aplicar(1); rolagem.scrollLeft = 0; rolagem.scrollTop = 0; });
-    rolagem.addEventListener('dblclick', function (e) {
-      var r = rolagem.getBoundingClientRect();
-      aplicar(zoom > 1.05 ? 1 : 2, { x: e.clientX - r.left, y: e.clientY - r.top });
-    });
-    rolagem.addEventListener('wheel', function (e) {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      var r = rolagem.getBoundingClientRect();
-      aplicar(zoom * (e.deltaY < 0 ? 1.1 : 0.9), { x: e.clientX - r.left, y: e.clientY - r.top });
-    }, { passive: false });
-    var pinca = null;
-    function distancia(t) {
-      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
-      return Math.sqrt(dx * dx + dy * dy);
-    }
-    rolagem.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 2) { pinca = null; return; }
-      var r = rolagem.getBoundingClientRect();
-      pinca = {
-        dist0: distancia(e.touches), zoom0: zoom,
-        centro: { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left,
-                  y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }
-      };
-    }, { passive: true });
-    rolagem.addEventListener('touchmove', function (e) {
-      if (!pinca || e.touches.length !== 2) return;
-      e.preventDefault();
-      aplicar(pinca.zoom0 * distancia(e.touches) / pinca.dist0, pinca.centro);
-    }, { passive: false });
-    ['touchend', 'touchcancel'].forEach(function (ev) {
-      rolagem.addEventListener(ev, function () { pinca = null; }, { passive: true });
-    });
-    aplicar(zoom);
+    window.inicializarZoomCalendarios = function (raiz) {
+      var escopo = raiz && raiz.querySelectorAll ? raiz : document;
+      escopo.querySelectorAll('[data-cal-zoom]').forEach(inicializarUm);
+      if (raiz && raiz.matches && raiz.matches('[data-cal-zoom]')) inicializarUm(raiz);
+    };
+    window.inicializarZoomCalendarios(document);
   })();
   </script>
 </body>
