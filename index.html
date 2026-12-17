@@ -206,7 +206,16 @@
     .td-dia { padding: 14px; }
     #ajuda-janela { position: fixed; inset: 0; z-index: 95; background: rgba(15,23,42,.65); display: none; align-items: center; justify-content: center; padding: 18px; }
     #ajuda-janela.aberta { display: flex; }
-    @media print { #barra-janela, #tela-dividida, #ajuda-janela { display: none !important; } body { padding-top: 0 !important; } }
+    /* Tela de saída limpa (janela-v2-fechar-app): quando o navegador não deixa fechar */
+    #tela-saida { position: fixed; inset: 0; z-index: 100; background: #0f172a; color: #fff; display: none; align-items: center; justify-content: center; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+    #tela-saida.aberta { display: flex; }
+    #tela-saida .ts-caixa { max-width: 380px; width: 100%; }
+    #tela-saida .ts-icone { font-size: 56px; line-height: 1; margin-bottom: 16px; }
+    #tela-saida h2 { font-size: 24px; font-weight: 900; margin: 0 0 12px; }
+    #tela-saida p { font-size: 16px; line-height: 1.6; color: #cbd5e1; margin: 0 0 14px; }
+    #tela-saida .ts-home { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(148,163,184,.5); border-radius: 999px; padding: 8px 18px; font-weight: 800; color: #fff; margin-bottom: 22px; }
+    #ts-voltar { width: 100%; height: 52px; border: 0; border-radius: 14px; background: #0284c7; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    @media print { #barra-janela, #tela-dividida, #ajuda-janela, #tela-saida { display: none !important; } body { padding-top: 0 !important; } }
 
     /* ===== Correção de tela + zoom do calendário (zoom-calendario-v1) ===== */
     *, *::before, *::after { box-sizing: border-box; }
@@ -286,9 +295,9 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
   <!-- Barra de janela: dividir a tela, fechar, tela cheia e sair -->
-  <div id="barra-janela" class="no-print" data-version="janela-v1" role="toolbar" aria-label="Botões da janela">
+  <div id="barra-janela" class="no-print" data-version="janela-v2-fechar-app" role="toolbar" aria-label="Botões da janela">
     <button type="button" id="bj-dividir" title="Dividir a tela no meio (segure para ver como dividir com outro aplicativo no Android)" aria-label="Dividir a tela no meio"><span class="bj-icone">◧</span><span class="bj-rotulo">Dividir</span></button>
-    <button type="button" id="bj-fechar" title="Fechar a metade ou janela aberta e voltar à tela inicial" aria-label="Fechar"><span class="bj-icone">✕</span><span class="bj-rotulo">Fechar</span></button>
+    <button type="button" id="bj-fechar" title="Fechar a metade ou janela aberta; na tela principal, fechar o aplicativo" aria-label="Fechar"><span class="bj-icone">✕</span><span class="bj-rotulo">Fechar</span></button>
     <button type="button" id="bj-tela-cheia" title="Tela cheia" aria-label="Tela cheia"><span class="bj-icone" id="bj-tela-cheia-icone">⛶</span><span class="bj-rotulo" id="bj-tela-cheia-rotulo">Tela cheia</span></button>
     <button type="button" id="bj-sair" title="Sair da conta" aria-label="Sair da conta"><span class="bj-icone">⎋</span><span class="bj-rotulo">Sair</span></button>
   </div>
@@ -318,11 +327,22 @@
       <h2 id="ajuda-janela-titulo" style="font-size:17px;font-weight:800;color:#0f172a;margin:0 0 10px">◧ Dividir a tela</h2>
       <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Dentro do Carrinho:</strong> toque em <strong>Dividir</strong> para ver duas coisas ao mesmo tempo — por exemplo, o calendário em uma metade e as pessoas na outra. Em cada metade você escolhe o que mostrar.</p>
       <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Com outro aplicativo no Android:</strong> toque no botão de <strong>aplicativos recentes</strong> (o quadrado), toque no ícone do Carrinho no topo da janelinha e escolha <strong>Tela dividida</strong>. Depois escolha o outro aplicativo para a outra metade.</p>
-      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 14px">⛶ <strong>Tela cheia</strong> esconde as barras do navegador. ✕ <strong>Fechar</strong> fecha a metade ou janela aberta. ⎋ <strong>Sair</strong> sai da sua conta.</p>
+      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 14px">⛶ <strong>Tela cheia</strong> esconde as barras do navegador. ✕ <strong>Fechar</strong> fecha a metade ou janela aberta e, na tela principal, fecha o aplicativo. ⎋ <strong>Sair</strong> sai da sua conta.</p>
       <button type="button" id="ajuda-janela-ok" style="width:100%;height:46px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:15px;font-weight:800;cursor:pointer">Entendi</button>
     </div>
   </div>
 
+
+  <!-- Tela de saída: aparece se o navegador não deixar o ✕ fechar o aplicativo -->
+  <div id="tela-saida" class="no-print" role="dialog" aria-modal="true" aria-labelledby="tela-saida-titulo">
+    <div class="ts-caixa">
+      <div class="ts-icone" aria-hidden="true">👋</div>
+      <h2 id="tela-saida-titulo">Aplicativo fechado</h2>
+      <p>Para voltar à área de trabalho do celular, toque no botão <strong>Início</strong> ou deslize o dedo de baixo para cima.</p>
+      <div class="ts-home">⌂ Início / deslizar para cima</div>
+      <button type="button" id="ts-voltar">Voltar ao aplicativo</button>
+    </div>
+  </div>
 
   <!-- Header Section -->
   <header class="bg-brand-900 text-white shadow-lg no-print sticky top-0 z-30">
@@ -4788,6 +4808,7 @@
       var btnFechar = document.getElementById('bj-fechar');
       var btnTelaCheia = document.getElementById('bj-tela-cheia');
       var btnSair = document.getElementById('bj-sair');
+      var telaSaida = document.getElementById('tela-saida');
 
       // Link público/individual e metades da tela dividida não mostram a barra.
       if (metade || params.get('publico') === '1' || params.get('individual') === '1') {
@@ -4795,6 +4816,7 @@
         if (barra) barra.style.display = 'none';
         if (dividida) dividida.remove();
         if (ajuda) ajuda.remove();
+        if (telaSaida) telaSaida.remove();
         if (metade) {
           window.addEventListener('load', function () {
             setTimeout(function () {
@@ -4959,19 +4981,48 @@
         b.addEventListener('click', fecharDividida);
       });
 
+      /* ---------- Fechar o aplicativo (janela-v2-fechar-app) ---------- */
+      // Tenta fechar de verdade (app instalado ou aba aberta pelo app).
+      // Se o navegador não permitir, mostra a tela de saída limpa orientando
+      // a voltar à área de trabalho pelo botão Início — sem alerta do navegador.
+      function sairDoAplicativo() {
+        try {
+          var cheia = document.fullscreenElement || document.webkitFullscreenElement;
+          if (cheia) (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+        } catch (e) {}
+        try { window.open('', '_self'); } catch (e) {}
+        try { window.close(); } catch (e) {}
+        setTimeout(function () {
+          if (telaSaida) telaSaida.classList.add('aberta');
+        }, 400);
+      }
+      var btnVoltarSaida = document.getElementById('ts-voltar');
+      if (btnVoltarSaida) btnVoltarSaida.addEventListener('click', function () {
+        if (telaSaida) telaSaida.classList.remove('aberta');
+      });
+
       /* ---------- Fechar ---------- */
       btnFechar.addEventListener('click', function () {
+        if (telaSaida && telaSaida.classList.contains('aberta')) return;
         if (ajuda.classList.contains('aberta')) { ajuda.classList.remove('aberta'); return; }
         if (dividida.classList.contains('aberta')) { fecharDividida(); return; }
-        var modalAberto = ['person-modal', 'mass-whatsapp-modal', 'individual-summary-modal']
+        var modalAberto = ['person-modal', 'mass-whatsapp-modal', 'individual-summary-modal', 'avisos-amanha-modal']
           .map(function (id) { return document.getElementById(id); })
           .find(function (m) { return m && !m.classList.contains('hidden'); });
         if (modalAberto) { modalAberto.classList.add('hidden'); return; }
         var painelInstalar = document.getElementById('painel-instalar-app');
         if (painelInstalar && !painelInstalar.classList.contains('hidden')) { painelInstalar.classList.add('hidden'); return; }
         if (demoAberta()) { try { sairDemonstracao(); } catch (e) {} return; }
-        try { switchTab(papel() === 'ADMIN' ? 'schedule' : 'portal'); } catch (e) {}
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Fora da tela principal, o ✕ só volta para ela; na principal/login, sai do app.
+        var abaPrincipal = papel() === 'ADMIN' ? 'schedule' : 'portal';
+        var elemPrincipal = document.getElementById('tab-' + abaPrincipal);
+        var jaNaPrincipal = elemPrincipal && !elemPrincipal.classList.contains('hidden');
+        if (!jaNaPrincipal) {
+          try { switchTab(abaPrincipal); } catch (e) {}
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        sairDoAplicativo();
       });
 
       /* ---------- Sair da conta ---------- */
@@ -4980,7 +5031,7 @@
           if (confirm('Sair da demonstração e voltar para a tela de login?')) { fecharDividida(); try { sairDemonstracao(); } catch (e) {} }
           return;
         }
-        if (!papel()) { try { switchTab('portal'); } catch (e) {} alert('Você já está na tela de login.'); return; }
+        if (!papel()) { sairDoAplicativo(); return; }
         if (confirm('Sair da sua conta e voltar para a tela de login?')) {
           fecharDividida();
           try { handlePortalLogout(); } catch (e) {}
