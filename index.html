@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sistema de Gerenciamento de Escalas - EscalaPro 2.0</title>
+  <title>Carrinho de Publicação — EscalaPro 2.0</title>
   
   <!-- App Mobile & PWA Meta Tags -->
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="application-name" content="EscalaPro">
-  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkVzY2FsYVBybyAyLjAiLCAic2hvcnRfbmFtZSI6ICJFc2NhbGFQcm8iLCAic3RhcnRfdXJsIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiIzBmMTcyYSIsICJ0aGVtZV9jb2xvciI6ICIjMGYxNzJhIn0=">
+  <meta name="apple-mobile-web-app-title" content="Carrinho">
+  <meta name="application-name" content="Carrinho de Publicação">
+  <meta name="description" content="Escala mensal do carrinho de publicações: designações, parceiros e calendário individual.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -176,6 +180,10 @@
         </button>
         <button id="tab-btn-portal" onclick="switchTab('portal')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-300 hover:text-amber-100 hover:bg-brand-700/50 transition-all">
           <i class="fa-solid fa-user-lock text-xs"></i> <span>Acesso ao Sistema</span>
+        </button>
+
+        <button id="btn-instalar-app" type="button" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-all shadow-sm">
+          <span>📲 Instalar aplicativo</span>
         </button>
       </nav>
     </div>
@@ -1153,15 +1161,6 @@
       }else switchTab('portal');
       atualizarStatusTesteLogin();
 
-      if (false && 'serviceWorker' in navigator) {
-        const swCode = `
-          self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-        `;
-        const blob = new Blob([swCode], { type: 'text/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-      }
     };
 
     function savePeopleToStorage() {
@@ -2878,5 +2877,92 @@
     }
   </script>
 <!-- EscalaPro atualizado: editar pessoas com cadastro completo anterior + família, preferidos e evitar -->
+
+  <!-- Instalação do aplicativo (PWA) -->
+  <div id="painel-instalar-app" class="hidden fixed inset-0 z-50 bg-slate-900/70 items-end sm:items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="titulo-instalar-app">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 text-slate-800">
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="titulo-instalar-app" class="text-lg font-extrabold">📲 Instalar o Carrinho de Publicação</h2>
+        <button id="fechar-instalar-app" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none" aria-label="Fechar">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mt-1">O aplicativo fica com ícone na tela inicial, abre em tela cheia e funciona mesmo sem internet.</p>
+      <div class="mt-4 space-y-3 text-sm">
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+          <p class="font-bold text-emerald-800">Android (Chrome)</p>
+          <p class="text-emerald-900 mt-1">Toque em <strong>⋮</strong> no canto do Chrome e escolha <strong>“Instalar aplicativo”</strong> ou <strong>“Adicionar à tela inicial”</strong>. Depois confirme em <strong>Instalar</strong>.</p>
+        </div>
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-3">
+          <p class="font-bold text-sky-800">iPhone (Safari)</p>
+          <p class="text-sky-900 mt-1">Toque em <strong>Compartilhar</strong> (quadrado com seta para cima) e escolha <strong>“Adicionar à Tela de Início”</strong>. Depois toque em <strong>Adicionar</strong>.</p>
+        </div>
+      </div>
+      <button id="entendi-instalar-app" type="button" class="mt-4 w-full rounded-xl bg-brand-600 text-white font-bold py-2.5 hover:bg-brand-500">Entendi</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var btnInstalar = document.getElementById('btn-instalar-app');
+      var painel = document.getElementById('painel-instalar-app');
+      var promptInstalacao = null;
+      var jaInstalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      function mostrarBotao() {
+        if (jaInstalado || !btnInstalar) return;
+        btnInstalar.classList.remove('hidden');
+        btnInstalar.classList.add('flex');
+      }
+      function esconderBotao() {
+        if (!btnInstalar) return;
+        btnInstalar.classList.add('hidden');
+        btnInstalar.classList.remove('flex');
+      }
+      function abrirPainel() {
+        painel.classList.remove('hidden');
+        painel.classList.add('flex');
+      }
+      function fecharPainel() {
+        painel.classList.add('hidden');
+        painel.classList.remove('flex');
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        promptInstalacao = e;
+        mostrarBotao();
+      });
+      window.addEventListener('appinstalled', function () {
+        promptInstalacao = null;
+        jaInstalado = true;
+        esconderBotao();
+        fecharPainel();
+      });
+
+      if (btnInstalar) {
+        btnInstalar.addEventListener('click', function () {
+          if (promptInstalacao) {
+            promptInstalacao.prompt();
+            promptInstalacao.userChoice.then(function (escolha) {
+              if (escolha && escolha.outcome === 'accepted') esconderBotao();
+              promptInstalacao = null;
+            }).catch(function () { abrirPainel(); });
+          } else {
+            abrirPainel();
+          }
+        });
+      }
+      document.getElementById('fechar-instalar-app').addEventListener('click', fecharPainel);
+      document.getElementById('entendi-instalar-app').addEventListener('click', fecharPainel);
+      painel.addEventListener('click', function (e) { if (e.target === painel) fecharPainel(); });
+
+      // Sem o prompt automático (ex.: iPhone), o botão mostra as instruções.
+      mostrarBotao();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
