@@ -215,7 +215,16 @@
     #tela-saida p { font-size: 16px; line-height: 1.6; color: #cbd5e1; margin: 0 0 14px; }
     #tela-saida .ts-home { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(148,163,184,.5); border-radius: 999px; padding: 8px 18px; font-weight: 800; color: #fff; margin-bottom: 22px; }
     #ts-voltar { width: 100%; height: 52px; border: 0; border-radius: 14px; background: #0284c7; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    @media print { #barra-janela, #tela-dividida, #ajuda-janela, #tela-saida { display: none !important; } body { padding-top: 0 !important; } }
+    /* Minimizar sem fechar (janela-v3-minimizar): barrinha flutuante, sessão e estado mantidos */
+    #tela-minimizado { position: fixed; inset: 0; z-index: 99; background: rgba(15,23,42,.88); display: none; flex-direction: column; align-items: center; justify-content: flex-end; padding: calc(24px + env(safe-area-inset-top, 0px)) 18px calc(26px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+    #tela-minimizado.aberta { display: flex; }
+    #tela-minimizado p { color: #cbd5e1; font-size: 14px; line-height: 1.55; max-width: 360px; margin: 0 0 18px; }
+    #tela-minimizado p strong { color: #fff; }
+    #btn-restaurar { display: flex; align-items: center; gap: 10px; max-width: 100%; border: 1px solid rgba(148,163,184,.55); background: #0f172a; color: #fff; border-radius: 999px; padding: 12px 20px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 32px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #btn-restaurar:active { background: #1e293b; }
+    #btn-restaurar .br-ponto { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; flex: none; }
+    body.app-minimizado { overflow: hidden; }
+    @media print { #barra-janela, #tela-dividida, #ajuda-janela, #tela-saida, #tela-minimizado { display: none !important; } body { padding-top: 0 !important; } }
 
     /* ===== Correção de tela + zoom do calendário (zoom-calendario-v1) ===== */
     *, *::before, *::after { box-sizing: border-box; }
@@ -295,8 +304,9 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
   <!-- Barra de janela: dividir a tela, fechar, tela cheia e sair -->
-  <div id="barra-janela" class="no-print" data-version="janela-v2-fechar-app" role="toolbar" aria-label="Botões da janela">
+  <div id="barra-janela" class="no-print" data-version="janela-v3-minimizar" role="toolbar" aria-label="Botões da janela">
     <button type="button" id="bj-dividir" title="Dividir a tela no meio (segure para ver como dividir com outro aplicativo no Android)" aria-label="Dividir a tela no meio"><span class="bj-icone">◧</span><span class="bj-rotulo">Dividir</span></button>
+    <button type="button" id="bj-minimizar" title="Minimizar sem fechar: o aplicativo continua aberto, com login e dados; toque na barrinha para voltar" aria-label="Minimizar sem fechar"><span class="bj-icone">−</span><span class="bj-rotulo">Minimizar</span></button>
     <button type="button" id="bj-fechar" title="Fechar a metade ou janela aberta; na tela principal, fechar o aplicativo" aria-label="Fechar"><span class="bj-icone">✕</span><span class="bj-rotulo">Fechar</span></button>
     <button type="button" id="bj-tela-cheia" title="Tela cheia" aria-label="Tela cheia"><span class="bj-icone" id="bj-tela-cheia-icone">⛶</span><span class="bj-rotulo" id="bj-tela-cheia-rotulo">Tela cheia</span></button>
     <button type="button" id="bj-sair" title="Sair da conta" aria-label="Sair da conta"><span class="bj-icone">⎋</span><span class="bj-rotulo">Sair</span></button>
@@ -327,7 +337,7 @@
       <h2 id="ajuda-janela-titulo" style="font-size:17px;font-weight:800;color:#0f172a;margin:0 0 10px">◧ Dividir a tela</h2>
       <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Dentro do Carrinho:</strong> toque em <strong>Dividir</strong> para ver duas coisas ao mesmo tempo — por exemplo, o calendário em uma metade e as pessoas na outra. Em cada metade você escolhe o que mostrar.</p>
       <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 8px"><strong>Com outro aplicativo no Android:</strong> toque no botão de <strong>aplicativos recentes</strong> (o quadrado), toque no ícone do Carrinho no topo da janelinha e escolha <strong>Tela dividida</strong>. Depois escolha o outro aplicativo para a outra metade.</p>
-      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 14px">⛶ <strong>Tela cheia</strong> esconde as barras do navegador. ✕ <strong>Fechar</strong> fecha a metade ou janela aberta e, na tela principal, fecha o aplicativo. ⎋ <strong>Sair</strong> sai da sua conta.</p>
+      <p style="font-size:14px;line-height:1.55;color:#334155;margin:0 0 14px">⛶ <strong>Tela cheia</strong> esconde as barras do navegador. − <strong>Minimizar</strong> esconde o aplicativo para uma barrinha, <strong>mantendo aberto</strong>, com login e dados — um toque volta exatamente onde estava. ✕ <strong>Fechar</strong> fecha a metade ou janela aberta e, na tela principal, <strong>sai do aplicativo</strong>. ⎋ <strong>Sair</strong> sai da sua conta.</p>
       <button type="button" id="ajuda-janela-ok" style="width:100%;height:46px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:15px;font-weight:800;cursor:pointer">Entendi</button>
     </div>
   </div>
@@ -342,6 +352,12 @@
       <div class="ts-home">⌂ Início / deslizar para cima</div>
       <button type="button" id="ts-voltar">Voltar ao aplicativo</button>
     </div>
+  </div>
+
+  <!-- Minimizado: app continua aberto; um toque na barrinha restaura onde estava -->
+  <div id="tela-minimizado" class="no-print" role="dialog" aria-modal="true" aria-label="Aplicativo minimizado">
+    <p><strong>− Minimizar mantém o aplicativo aberto</strong>, com seu login e seus dados. Para ir à área de trabalho sem fechar, toque no botão <strong>Início</strong> do celular. <strong>✕ Fechar</strong> é o que sai do aplicativo.</p>
+    <button type="button" id="btn-restaurar"><span class="br-ponto" aria-hidden="true"></span>🛒 Carrinho minimizado — toque para voltar</button>
   </div>
 
   <!-- Header Section -->
@@ -4809,6 +4825,8 @@
       var btnTelaCheia = document.getElementById('bj-tela-cheia');
       var btnSair = document.getElementById('bj-sair');
       var telaSaida = document.getElementById('tela-saida');
+      var btnMinimizar = document.getElementById('bj-minimizar');
+      var telaMinimizado = document.getElementById('tela-minimizado');
 
       // Link público/individual e metades da tela dividida não mostram a barra.
       if (metade || params.get('publico') === '1' || params.get('individual') === '1') {
@@ -4817,6 +4835,7 @@
         if (dividida) dividida.remove();
         if (ajuda) ajuda.remove();
         if (telaSaida) telaSaida.remove();
+        if (telaMinimizado) telaMinimizado.remove();
         if (metade) {
           window.addEventListener('load', function () {
             setTimeout(function () {
@@ -4999,6 +5018,36 @@
       var btnVoltarSaida = document.getElementById('ts-voltar');
       if (btnVoltarSaida) btnVoltarSaida.addEventListener('click', function () {
         if (telaSaida) telaSaida.classList.remove('aberta');
+      });
+
+      /* ---------- Minimizar sem fechar (janela-v3-minimizar) ---------- */
+      // Esconde o app para a barrinha flutuante mantendo sessão, aba, rolagem
+      // e qualquer janela aberta; um toque restaura exatamente onde estava.
+      var rolagemAntesMinimizar = 0;
+      var tituloAntesMinimizar = document.title;
+      function minimizarApp() {
+        if (!telaMinimizado || telaMinimizado.classList.contains('aberta')) return;
+        if (telaSaida && telaSaida.classList.contains('aberta')) return;
+        rolagemAntesMinimizar = window.scrollY || 0;
+        tituloAntesMinimizar = document.title;
+        document.title = 'Carrinho (minimizado)';
+        document.body.classList.add('app-minimizado');
+        telaMinimizado.classList.add('aberta');
+        if (btnMinimizar) btnMinimizar.classList.add('ativo');
+      }
+      function restaurarApp() {
+        if (!telaMinimizado) return;
+        telaMinimizado.classList.remove('aberta');
+        document.body.classList.remove('app-minimizado');
+        document.title = tituloAntesMinimizar;
+        if (btnMinimizar) btnMinimizar.classList.remove('ativo');
+        window.scrollTo(0, rolagemAntesMinimizar);
+      }
+      if (btnMinimizar) btnMinimizar.addEventListener('click', minimizarApp);
+      var btnRestaurar = document.getElementById('btn-restaurar');
+      if (btnRestaurar) btnRestaurar.addEventListener('click', restaurarApp);
+      if (telaMinimizado) telaMinimizado.addEventListener('click', function (e) {
+        if (e.target === telaMinimizado) restaurarApp();
       });
 
       /* ---------- Fechar ---------- */
