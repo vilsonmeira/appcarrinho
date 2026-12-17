@@ -296,6 +296,10 @@
 
     <!-- TAB 1: ESCALA MENSAL -->
     <div id="tab-schedule" class="space-y-6">
+      <div id="barra-somente-leitura" class="hidden no-print bg-sky-50 border border-sky-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm font-bold text-sky-900">👁️ Escala completa — somente leitura. Para alterar, fale com o administrador.</span>
+        <button onclick="voltarMinhaEscala()" class="px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm">← Voltar para minha escala</button>
+      </div>
       <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 no-print flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
         <div class="flex items-center gap-3">
           <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
@@ -304,7 +308,7 @@
             <button onclick="changeMonth(1)" class="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white text-slate-600 hover:shadow-sm transition"><i class="fa-solid fa-chevron-right"></i></button>
           </div>
 
-          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <div id="mode-toggle" class="admin-only flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button id="mode-auto-btn" onclick="setMode('auto')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-brand-600 text-white shadow-sm">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Automático
             </button>
@@ -315,21 +319,21 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="generateSchedule()" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2">
+          <button onclick="generateSchedule()" class="admin-only bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2">
             <i class="fa-solid fa-rotate"></i> <span>Gerar Escala</span>
           </button>
           
-          <button onclick="saveManualSchedule()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Salvar programação do mês no sistema">
+          <button onclick="saveManualSchedule()" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Salvar programação do mês no sistema">
             <i class="fa-solid fa-floppy-disk"></i> <span>Salvar Mês</span>
           </button>
 
           <div class="h-6 w-[1px] bg-slate-200 mx-1 hidden sm:block"></div>
 
-          <button onclick="openMassWhatsAppModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Painel de Envio de Escalas por WhatsApp">
+          <button onclick="openMassWhatsAppModal()" class="admin-only bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Painel de Envio de Escalas por WhatsApp">
             <i class="fa-brands fa-whatsapp text-lg"></i> <span>Enviar para Todos</span>
           </button>
 
-          <button onclick="exportWhatsApp()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5" title="Enviar resumo geral para grupo do WhatsApp">
+          <button onclick="exportWhatsApp()" class="admin-only bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5" title="Enviar resumo geral para grupo do WhatsApp">
             <i class="fa-solid fa-share-nodes text-xs"></i> <span class="hidden lg:inline">Resumo Geral</span>
           </button>
 
@@ -337,8 +341,8 @@
             <i class="fa-solid fa-download"></i> <span>Baixar PDF (1 página A4)</span>
           </button>
 
-          <button onclick="exportBackup()" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Baixar cópia de segurança dos dados"><i class="fa-solid fa-database"></i> <span>Backup</span></button>
-          <button onclick="sharePublicLink()"  class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Copiar link público do calendário para todos os integrantes">
+          <button onclick="exportBackup()" class="admin-only bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Baixar cópia de segurança dos dados"><i class="fa-solid fa-database"></i> <span>Backup</span></button>
+          <button onclick="sharePublicLink()" class="admin-only bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Copiar link público do calendário para todos os integrantes">
             <i class="fa-solid fa-link"></i> <span>Link para todos</span>
           </button>
           <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2" title="Imprimir em A4 Folha Única">
@@ -363,7 +367,7 @@
       </div>
 
       <!-- BANNER / IMAGEM DE CAPA DA ESCALA (PADRÃO WHATSAPP 1080x1080) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 no-print space-y-3">
+      <div id="cover-section" class="admin-only bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 no-print space-y-3">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-700 flex items-center gap-2">
             <i class="fa-solid fa-image text-brand-600"></i> Foto de Capa / Card da Escala (Formato Quadrado / WhatsApp 1:1)
@@ -658,7 +662,10 @@
               <p class="text-xs text-slate-400">Consulte suas datas de trabalho e envie solicitações ao organizador</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-ver-escala-completa" data-version="somente-leitura-v1" onclick="verEscalaCompleta()" class="px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days"></i> Ver escala completa
+            </button>
             <button onclick="shareMyOwnScheduleWhatsApp()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-sm"></i> Minha Escala no WhatsApp
             </button>
@@ -846,7 +853,7 @@
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nível de Acesso / Perfil</label>
             <select id="person-role" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
               <option value="MEMBER">Integrante (Apenas visualiza)</option>
-              <option value="ASSISTANT">Ajudante (Edita escala/configs)</option>
+              <option value="ASSISTANT">Ajudante (Somente leitura)</option>
               <option value="ADMIN">Administrador Geral</option>
             </select>
           </div>
@@ -1064,21 +1071,51 @@
       return true;
     }
 
+    // Somente o administrador edita. Ajudante e integrante: somente leitura.
+    function isAdmin() { return hasRole('ADMIN'); }
+
+    function verEscalaCompleta() {
+      if (!loggedPerson) { switchTab('portal'); return; }
+      isAutoMode = true; // escala completa sempre em modo de leitura
+      renderCalendar();
+      switchTab('schedule');
+      window.scrollTo({ top: 0 });
+    }
+
+    function voltarMinhaEscala() {
+      switchTab('portal');
+      window.scrollTo({ top: 0 });
+    }
+
     function applyRolePermissions() {
       const role = loggedPerson ? currentRole() : null;
+      const admin = role === 'ADMIN';
       const visibility = {
-        schedule: role === 'ADMIN' || role === 'ASSISTANT',
-        people: role === 'ADMIN',
-        stats: role === 'ADMIN' || role === 'ASSISTANT',
-        messages: role === 'ADMIN',
+        schedule: Boolean(loggedPerson),
+        people: admin,
+        stats: admin,
+        messages: admin,
         portal: true,
-        checklist: role === 'ADMIN' || role === 'ASSISTANT'
+        checklist: admin
       };
 
       Object.entries(visibility).forEach(([tab, visible]) => {
         const button = document.getElementById(`tab-btn-${tab}`);
         if (button) { button.classList.toggle('hidden', !visible); button.style.display = visible ? '' : 'none'; }
       });
+
+      // Controles de edição só aparecem para o administrador.
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !admin);
+        el.style.display = admin ? '' : 'none';
+      });
+      const barraLeitura = document.getElementById('barra-somente-leitura');
+      if (barraLeitura) {
+        const mostrar = Boolean(loggedPerson) && !admin;
+        barraLeitura.classList.toggle('hidden', !mostrar);
+        barraLeitura.style.display = mostrar ? '' : 'none';
+      }
+      if (loggedPerson && !admin) isAutoMode = true;
 
       if (!loggedPerson) {
         ['schedule', 'people', 'stats', 'messages', 'checklist'].forEach(tab => {
@@ -1272,7 +1309,7 @@
         document.getElementById('portal-welcome-title').textContent='Olá, '+sessionPerson.name+'!';
         document.getElementById('portal-avatar').textContent=sessionPerson.name.substring(0,2);
         renderPortalUserShifts();renderIndividualCalendar();renderPortalSentMessages();applyRolePermissions();
-        switchTab(loggedPerson.role==='MEMBER'?'portal':'schedule');
+        switchTab(loggedPerson.role==='ADMIN'?'schedule':'portal');
       }else switchTab('portal');
       atualizarStatusTesteLogin();
 
@@ -1290,7 +1327,7 @@
     }
 
     function saveManualSchedule() {
-      if (!requireRole('ADMIN', 'ASSISTANT')) return;
+      if (!requireRole('ADMIN')) return;
       saveScheduleToStorage();
       if (document.getElementById('tab-checklist') && !document.getElementById('tab-checklist').classList.contains('hidden')) renderChecklist();
       alert("Programação do mês salva com sucesso no sistema!");
@@ -1309,11 +1346,12 @@
       updateHeaderMonthDisplay();
       loadScheduleFromStorage();
       
-      if (!scheduleData || Object.keys(scheduleData).length === 0) {
+      if ((!scheduleData || Object.keys(scheduleData).length === 0) && (!loggedPerson || isAdmin())) {
         generateSchedule();
       } else {
         renderCalendar();
         renderStats();
+        if (loggedPerson) { renderPortalUserShifts(); renderIndividualCalendar(); }
       }
     }
 
@@ -1332,6 +1370,7 @@
     }
 
     function setMode(mode) {
+      if (loggedPerson && !isAdmin()) { isAutoMode = true; renderCalendar(); return; }
       isAutoMode = mode === 'auto';
       const autoBtn = document.getElementById('mode-auto-btn');
       const manualBtn = document.getElementById('mode-manual-btn');
@@ -1360,6 +1399,7 @@
 
     /* UPLOAD E CONTROLE DA FOTO DE CAPA DA ESCALA */
     function handleCoverImageUpload(e) {
+      if (!requireRole('ADMIN')) return;
       const file = e.target.files[0];
       if (file) {
         const reader = new FileReader();
@@ -1382,6 +1422,7 @@
     }
 
     function removeCoverImage() {
+      if (!requireRole('ADMIN')) return;
       localStorage.removeItem('escalapro_cover_image');
       const container = document.getElementById('cover-preview-container');
       if (container) container.classList.add('hidden');
@@ -1487,7 +1528,7 @@
           const safeName1 = person1 ? String(person1.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           const safeName2 = person2 ? String(person2.name).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])) : '';
           let peopleHTML = '';
-          if (isAutoMode) {
+          if (isAutoMode || (loggedPerson && !isAdmin())) {
             const emptyLabel=needsManualFill?'⚠ SEM NINGUÉM — PREENCHER MANUALMENTE':'DISPONÍVEL';
             peopleHTML = `<div class="grid grid-cols-1 gap-1"><span class="shift-person-name ${safeName1 ? '' : 'shift-person-empty'}">${safeName1 || emptyLabel}</span><span class="shift-person-name ${safeName2 ? '' : 'shift-person-empty'}">${safeName2 || emptyLabel}</span></div>`;
           } else {
@@ -1508,8 +1549,8 @@
             ${hasDuplicateAlert ? '<div class="text-[9px] font-bold text-rose-700">⚠ Repetido no dia</div>' : ''}
             ${avoidPair ? '<div class="text-[9px] font-bold text-rose-700">🚫 Estão na lista de evitar trabalhar junto</div>' : ''}
             ${vacationAssigned.length ? '<div class="text-[9px] font-bold text-amber-800">🏖️ '+vacationAssigned.map(person=>escapeHtml(person.name)).join(', ')+' está de férias nesta data</div>' : ''}
-            ${needsManualFill ? '<div class="text-[9px] font-extrabold text-amber-900 bg-amber-200 rounded px-1.5 py-1">⚠ Sem ninguém — preencher manualmente'+(isAutoMode?' (use o modo Manual)':'')+'</div>' : ''}
-            ${mixedNonSpouse ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
+            ${needsManualFill ? '<div class="text-[9px] font-extrabold text-amber-900 bg-amber-200 rounded px-1.5 py-1">⚠ Sem ninguém'+(isAdmin()?' — preencher manualmente'+(isAutoMode?' (use o modo Manual)':''):'')+'</div>' : ''}
+            ${mixedNonSpouse && isAdmin() ? '<div class="text-[9px] font-bold text-amber-700">⚠ Sexo diferente e não são cônjuges nem familiares</div><button onclick="swapPartner(\''+dateStr+'\',\''+shift.id+'\')" class="no-print w-full px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold">⇄ Trocar parceiro</button>' : ''}
             ${peopleHTML}
           </div>`;
         });
@@ -1634,7 +1675,7 @@
       return Boolean(a&&b&&a.sex&&b.sex&&a.sex!==b.sex&&!areFamily(a,b));
     }
     function swapPartner(dateStr,shiftId){
-      if(!requireRole('ADMIN','ASSISTANT'))return;
+      if(!requireRole('ADMIN'))return;
       const pair=scheduleData[dateStr]?.[shiftId];
       if(!pair||!isMixedNonSpouse(pair[0],pair[1]))return;
       const personA=people.find(p=>p.id===pair[0]), personB=people.find(p=>p.id===pair[1]);
@@ -1674,7 +1715,7 @@
       alert('Não encontrei uma troca automática sem criar outro conflito (incluindo a lista de evitar) neste mês. Use o modo Manual para escolher outro parceiro.');
     }
     function handleIndividualChange(dateStr, shiftId, index, newPersonId) {
-      if (!requireRole('ADMIN', 'ASSISTANT')) return;
+      if (!requireRole('ADMIN')) return;
       if (!scheduleData[dateStr]) scheduleData[dateStr] = {};
       if (!scheduleData[dateStr][shiftId]) scheduleData[dateStr][shiftId] = ['', ''];
 
@@ -1714,7 +1755,7 @@
     }
 
     function generateSchedule() {
-      if (loggedPerson && !requireRole('ADMIN', 'ASSISTANT')) return;
+      if (loggedPerson && !requireRole('ADMIN')) return;
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       
       if (isAutoMode || Object.keys(scheduleData).length === 0) {
@@ -1874,12 +1915,12 @@
 
     function switchTab(tab) {
       const allowed = {
-        schedule: hasRole('ADMIN', 'ASSISTANT'),
+        schedule: Boolean(loggedPerson),
         people: hasRole('ADMIN'),
-        stats: hasRole('ADMIN', 'ASSISTANT'),
+        stats: hasRole('ADMIN'),
         messages: hasRole('ADMIN'),
         portal: Boolean(loggedPerson),
-        checklist: hasRole('ADMIN', 'ASSISTANT')
+        checklist: hasRole('ADMIN')
       };
       if (!allowed[tab]) {
         if (tab !== 'portal') alert('Entre com uma conta autorizada para acessar esta área.');
@@ -2297,7 +2338,7 @@
 
     /* MODAL WHATSAPP COM CHECKLIST DE ENVIADO */
     function openMassWhatsAppModal() {
-      if (!requireRole('ADMIN', 'ASSISTANT')) return;
+      if (!requireRole('ADMIN')) return;
       const list = document.getElementById('mass-whatsapp-list');
       if (!list) return;
       list.innerHTML = '';
@@ -2357,6 +2398,7 @@
     }
 
     function toggleChecklistStatus(personId, isChecked) {
+      if (!isAdmin()) return;
       sentChecklist[personId] = isChecked;
       localStorage.setItem(`escalapro_sent_checklist_${currentYear}_${currentMonth}`, JSON.stringify(sentChecklist));
       
@@ -2375,6 +2417,7 @@
     }
 
     function sendIndividualWhatsAppFromMass(personId) {
+      if (!requireRole('ADMIN')) return;
       const p = people.find(item => item.id === personId);
       if (!p) return;
 
@@ -2480,7 +2523,7 @@
         renderIndividualCalendar();
         renderPortalSentMessages();
         applyRolePermissions();
-        switchTab(loggedPerson.role === 'MEMBER' ? 'portal' : 'schedule');
+        switchTab(loggedPerson.role === 'ADMIN' ? 'schedule' : 'portal');
       } else {
         const err=document.getElementById('login-error');
         if(err){err.textContent='Nome ou senha incorretos. Confira o nome selecionado e digite o número do seu celular cadastrado.';err.classList.remove('hidden');}
@@ -2602,6 +2645,7 @@
     }
 
     function sendChecklistWhatsApp(personId) {
+      if (!requireRole('ADMIN')) return;
       const person = people.find(p => p.id === personId); if (!person) return;
       const lines = [];
       Object.keys(scheduleData).sort().forEach(date => Object.keys(scheduleData[date]).forEach(shiftId => {
@@ -2616,12 +2660,13 @@
     }
 
     function saveChecklistCheck(key, checked) {
+      if (!isAdmin()) return;
       sentChecklist[key] = Boolean(checked);
       localStorage.setItem('escalapro_sent_checklist', JSON.stringify(sentChecklist));
     }
 
     function renderChecklist() {
-      if (!requireRole('ADMIN','ASSISTANT')) return;
+      if (!requireRole('ADMIN')) return;
       const root=document.getElementById('checklist-list'); if(!root)return; root.innerHTML='';
       people.forEach(person=>{
         const rows=[];
@@ -2786,7 +2831,7 @@
     }
 
     function exportWhatsApp() {
-      if (!requireRole('ADMIN', 'ASSISTANT')) return;
+      if (!requireRole('ADMIN')) return;
       const monthDisplay = document.getElementById('current-month-display').textContent;
       let message = `📅 *PROGRAMAÇÃO DE REUNIÕES - ${monthDisplay.toUpperCase()}*\n\n`;
 
@@ -2842,6 +2887,7 @@
       return location.origin+location.pathname+'?publico=1#'+encoded;
     }
     function exportBackup(){
+      if (!requireRole('ADMIN')) return;
       const data={people,schedule:{}};
       Object.keys(localStorage).filter(k=>k.startsWith('escalapro_schedule_')).forEach(k=>data.schedule[k]=JSON.parse(localStorage.getItem(k)||'{}'));
       const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
@@ -2850,6 +2896,7 @@
       URL.revokeObjectURL(a.href);
     }
     async function sharePublicLink(){
+      if (!requireRole('ADMIN')) return;
       const link=publicLink();
       const monthTitle=document.getElementById('current-month-display').textContent;
       const text='Programação do Carrinho — '+monthTitle+'\nVeja o calendário completo neste link: '+link;
@@ -3260,9 +3307,8 @@
             setTimeout(function () {
               var aba = params.get('aba') || 'portal';
               try {
-                var pode = aba === 'portal' ? Boolean(loggedPerson)
-                  : (aba === 'people' || aba === 'messages') ? hasRole('ADMIN')
-                  : hasRole('ADMIN', 'ASSISTANT');
+                var pode = (aba === 'portal' || aba === 'schedule') ? Boolean(loggedPerson)
+                  : hasRole('ADMIN');
                 switchTab(pode ? aba : 'portal');
               } catch (e) { try { switchTab('portal'); } catch (e2) {} }
             }, 0);
@@ -3315,12 +3361,12 @@
 
       /* ---------- Tela dividida ---------- */
       var OPCOES = [
-        { valor: 'schedule', rotulo: '📅 Calendário / escala do mês', papeis: ['ADMIN', 'ASSISTANT'] },
+        { valor: 'schedule', rotulo: '📅 Escala completa (somente leitura)', papeis: ['ADMIN', 'ASSISTANT', 'MEMBER'] },
         { valor: 'dia', rotulo: '🕐 Escala de hoje', papeis: ['ADMIN', 'ASSISTANT', 'MEMBER'] },
         { valor: 'people', rotulo: '👥 Pessoas', papeis: ['ADMIN'] },
         { valor: 'messages', rotulo: '💬 Mensagens', papeis: ['ADMIN'] },
-        { valor: 'stats', rotulo: '📊 Resumo', papeis: ['ADMIN', 'ASSISTANT'] },
-        { valor: 'checklist', rotulo: '✅ Checklist', papeis: ['ADMIN', 'ASSISTANT'] },
+        { valor: 'stats', rotulo: '📊 Resumo', papeis: ['ADMIN'] },
+        { valor: 'checklist', rotulo: '✅ Checklist', papeis: ['ADMIN'] },
         { valor: 'portal', rotulo: '🙋 Minha escala', papeis: ['ADMIN', 'ASSISTANT', 'MEMBER'] }
       ];
       function opcoesPermitidas() {
@@ -3431,7 +3477,7 @@
         var painelInstalar = document.getElementById('painel-instalar-app');
         if (painelInstalar && !painelInstalar.classList.contains('hidden')) { painelInstalar.classList.add('hidden'); return; }
         if (demoAberta()) { try { sairDemonstracao(); } catch (e) {} return; }
-        try { switchTab(papel() && papel() !== 'MEMBER' ? 'schedule' : 'portal'); } catch (e) {}
+        try { switchTab(papel() === 'ADMIN' ? 'schedule' : 'portal'); } catch (e) {}
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
